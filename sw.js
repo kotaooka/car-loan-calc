@@ -1,4 +1,4 @@
-const VERSION = 'v1.2.3';
+const VERSION = 'v1.2.4';
 const APP_CACHE = `car-loan-calc-${VERSION}`;
 const FONT_CACHE = 'car-loan-calc-fonts';
 
