@@ -1,10 +1,3 @@
-# README 用のスクリーンショットを撮り直す（計算・金利の比較・スマホ）（docs/screenshots/ に保存）
-#   pip install playwright && python -m playwright install chromium
-#   npm pack @fontsource/biz-udpgothic @fontsource/ibm-plex-mono  → 展開したフォルダを FONT_DIR に置く
-#   python -m http.server 8765   （リポジトリのルートで起動しておく）
-#   python tools/screenshots.py [FONT_DIR]
-# あわせて SNS 共有用の og.png（1200×630、地の色 #1d5c96）をリポジトリのルートに作る
-# 画面と同じ字体（BIZ UDPGothic・IBM Plex Mono）で撮るため、Google Fonts への要求を手元のフォントで返す
 import sys, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -35,9 +28,8 @@ def open_page(b, **ctx):
     pg = b.new_context(service_workers='block', **ctx).new_page()
     route_fonts(pg)
     pg.goto(URL); pg.wait_for_load_state('networkidle')
-    # 保存した入力を消し、「例を入れる」（マツダの公表の支払例）から始める
     pg.evaluate("localStorage.removeItem('car-loan-calc-inputs')"); pg.reload(); pg.wait_for_load_state('networkidle')
-    pg.click('#cEx'); pg.wait_for_timeout(2600)  # 案内の表示が消えるまで待つ
+    pg.click('#cEx'); pg.wait_for_timeout(2600)
     ok = pg.evaluate("""async () => { await document.fonts.ready;
         return [document.fonts.check("15px 'BIZ UDPGothic'", "返済"), document.fonts.check("15px 'IBM Plex Mono'", "19,900")]; }""")
     assert all(ok), f'フォント未読込: {ok}'
@@ -52,7 +44,6 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pg = open_page(b, viewport={'width': 1100, 'height': 1000}, color_scheme='light')
     pg.screenshot(path=str(OUT / 'main.png'), full_page=False)
-    # og.png：借入残高の推移の図を地の色の上に置く
     svg = pg.evaluate("document.querySelector('#cFig svg').outerHTML")
     vars_css = pg.evaluate("""() => { const s = getComputedStyle(document.documentElement);
         return ['--surface','--ink','--ink2','--muted','--line','--grid','--accent','--accent-weak','--s1','--s2','--s3','--s4','--ng','--f-ui','--f-num'].map(v => v + ':' + s.getPropertyValue(v)).join(';'); }""")
@@ -66,7 +57,6 @@ with sync_playwright() as p:
       <div style="flex:1;background:#fff;border-radius:16px;padding:14px">{svg}</div></body></html>""")
     o.wait_for_load_state('networkidle'); o.evaluate("document.fonts.ready"); o.wait_for_timeout(300)
     o.screenshot(path=str(ROOT / 'og.png'))
-    # 金利の比較
     pg.click('nav.tabs button[data-tab="rates"]'); pg.wait_for_timeout(300)
     pg.screenshot(path=str(OUT / 'rates.png'), full_page=False)
     m = open_page(b, viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme='dark')

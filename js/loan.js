@@ -1,23 +1,17 @@
-// 自動車ローンの返済計算（元利均等・元金均等、残価据置、ボーナス併用、端数処理、繰上げ返済、金利変動）。Node でも読み込み可
-// 金額は円、金利は年利の小数（3% → 0.03）。月利は 年利 ÷ 12（実質年率の月割り）。利息は 1 円未満切捨て
 (function (root) {
   'use strict';
 
-  // 単位 u 未満を切り捨てる（1・10・100・1000 円）
   const floorU = (v, u) => Math.floor(v / u + 1e-9) * u;
   const yen = v => Math.floor(v + 1e-9);
 
-  // 支払回 k（1 始まり）の暦の月。first は初回の月（1〜12）
   const monthOf = (first, k) => ((first - 1 + k - 1) % 12) + 1;
 
-  // 回 k の利息に使う年利。rateChanges = [{ k: この回の利息から適用, apr }]
   function rateAt(o, k) {
     let a = o.apr;
     for (const c of o.rateChanges || []) if (c.k <= k) a = c.apr;
     return a;
   }
 
-  // ---------------- 入力の確認 ----------------
   function check(o) {
     const e = [];
     const B = o.balloon || 0, b = o.bonus || { mode: 'none' };
@@ -36,7 +30,6 @@
     return e;
   }
 
-  // ボーナス月にあたる回（据置があるときは最終回を除く）
   function bonusPeriods(o) {
     const b = o.bonus || { mode: 'none' };
     if (b.mode === 'none') return [];
@@ -46,10 +39,6 @@
     return out;
   }
 
-  // ---------------- 均等額 ----------------
-  // 残高 bal（＋未収の利息 accrued）を、回 from〜end の支払で返し切る均等額。
-  //   pays：均等額を払う回、extras：回ごとの固定額、balloon：最終回 end の固定額、aprAt(k)：回 k の年利
-  //   利息は前の支払からの月数で単利（毎月払うところは月複利と同じ）
   function levelPayment(bal, from, end, pays, extras, balloon, aprAt, accrued = 0) {
     let d = 1, sumA = 0, pvFix = 0, prev = from - 1;
     const set = new Set(pays);
@@ -65,8 +54,6 @@
     return sumA > 0 ? (bal + accrued - pvFix) / sumA : NaN;
   }
 
-  // ---------------- 1 本のローンを 1 回進める ----------------
-  // s：{ bal, accrued, unpaid, pays:Set, extras, balloon, end, A, adj, adjX }
   function step(s, k, apr) {
     const out = { pay: 0, interest: 0, principal: 0, adj: false };
     if (!(s.bal > 0) && !(s.accrued > 0) && !(s.unpaid > 0)) return out;
@@ -75,13 +62,13 @@
     if (!isA && !ext && k !== s.end) return out;
     const intDue = yen(s.accrued) + s.unpaid, due = s.bal + intDue;
     let pay;
-    if (k === s.end) pay = due;                                   // 最終回：残りをすべて払う
+    if (k === s.end) pay = due;
     else if (isA && k === s.adj && s.adjX != null) { pay = s.adjX + ext; out.adj = true; }
     else pay = (isA ? s.A : 0) + ext;
     if (k === s.end && k === s.adj) out.adj = true;
-    if (pay > due) pay = due;                                     // 繰上げのあとは残りより多く払わない
+    if (pay > due) pay = due;
     const intPaid = Math.min(intDue, pay);
-    s.unpaid = intDue - intPaid;                                  // 払いきれない利息（5 年ルール）は次回へ
+    s.unpaid = intDue - intPaid;
     s.accrued = 0;
     s.bal -= pay - intPaid;
     if (s.bal < 0.5 && s.unpaid < 0.5) { s.bal = 0; s.unpaid = 0; }
@@ -90,8 +77,6 @@
   }
   const clone = s => ({ ...s, pays: new Set(s.pays), extras: { ...s.extras } });
 
-  // 調整回の額 x を求める：最終回がちょうど目標（据置額、または均等額）になる x。
-  // 契約時と同じく、調整回の金利がこの先も続くとして逆算する
   function solveAdjust(s, k, apr) {
     const target = s.balloon > 0 ? s.balloon : s.A + (s.extras[s.end] || 0);
     const finalPay = x => {
@@ -100,7 +85,6 @@
       for (let j = k; j <= c.end; j++) { const r = step(c, j, apr); if (r.pay) last = r.pay; if (j === c.end) return r.pay; }
       return last;
     };
-    // 最終回の額は x にほぼ比例して減る。割線法を数回くり返し（利息の切捨てで少し曲がるため）、最後に ±2 円で詰める
     let xa = s.A, fa = finalPay(xa) - target, xb = s.A + 1000, fb = finalPay(xb) - target;
     for (let i = 0; i < 8 && fb !== fa && Math.abs(fb) >= 1; i++) {
       const xc = Math.round(xb - fb * (xb - xa) / (fb - fa));
@@ -113,7 +97,6 @@
     return best;
   }
 
-  // ---------------- 返済表 ----------------
   function simulate(o) {
     const errors = check(o);
     if (errors.length) return { errors };
@@ -128,8 +111,6 @@
     const prepay = o.prepay && o.prepay.amount > 0 ? o.prepay : null;
     if (prepay && B > 0) return { errors: ['据置（残価）があるローンの一部繰上げ返済は、会社ごとに扱いが違うため計算しません。'] };
 
-    // 毎月分：据置があるときは 1〜n−1 回に均等額、n 回に据置額。
-    // ボーナス月の額の入れ方：add＝均等額に加算、total＝その月は均等額の代わりにボーナス月の額だけ払う
     const lastA = B > 0 ? n - 1 : n;
     const pays = new Set(), extras = {};
     for (let k = 1; k <= lastA; k++) pays.add(k);
@@ -139,10 +120,8 @@
     const subs = [mk(o.P - Pb, pays, extras, B, n)];
     if (b.mode === 'share') subs.push(mk(Pb, bp, {}, 0, bp[bp.length - 1]));
 
-    // 均等額を決める（単位未満は切捨て）。調整回は初回（契約時だけ）か、均等額を払う最後の回
     function setLevel(s, from, atStart) {
       const ps = [...s.pays].filter(k => k >= from).sort((a, c) => a - c);
-      // その時点の金利がこの先も続くとして決める（先の金利の変化は契約時には分からない）
       const r0 = aprAt(from);
       s.rawA = levelPayment(s.bal, from, s.end, ps, s.extras, s.balloon, () => r0, s.accrued);
       s.A = floorU(s.rawA, u);
@@ -150,17 +129,13 @@
       s.adj = atStart && adjust === 'first' ? ps[0] : ps[ps.length - 1];
     }
     subs.forEach(s => setLevel(s, 1, true));
-    // ボーナス月の額と残価だけで借入額を返しきってしまう（月額がマイナスになる）ときは計算しない
     if (subs[0].rawA < 0) return { errors: ['ボーナス月の額と残価だけで借入額を超えるため、月額がマイナスになります。ボーナス月の額か残価を減らしてください。'], negative: true };
     const firstA = subs.map(s => s.A), firstRaw = subs.map(s => s.rawA);
 
     const rows = [];
     for (let k = 1; k <= n; k++) {
       const apr = aprAt(k);
-      // 金利が変わった回：毎回再計算なら、この回から均等額を出し直す
       if (rule === 'recalc' && k > 1 && apr !== aprAt(k - 1)) subs.forEach(s => { if (s.bal > 0 && [...s.pays].some(j => j >= k)) setLevel(s, k, false); });
-      // 5 年ルール：60 回目までは金利が変わっても額は同じ。61 回目に出し直し、その後は金利が変わるたびに出し直す。
-      // 増えるときは前の 1.25 倍まで
       if (rule === '5y125' && (k === 61 || (k > 61 && apr !== aprAt(k - 1)))) subs.forEach(s => {
         if (!(s.bal > 0) || ![...s.pays].some(j => j >= k)) return;
         const old = s.A; setLevel(s, k, false);
@@ -172,13 +147,11 @@
         const r = step(s, k, apr);
         row.pay += r.pay; row.interest += r.interest; row.principal += r.principal; row.adj = row.adj || r.adj;
       }
-      // 繰上げ返済：この回の支払のあと、毎月分の元金に充てる
       if (prepay && k === prepay.k) {
         const s = subs[0], x = Math.min(prepay.amount, s.bal);
         s.bal -= x; row.prepay = x; row.pay += x; row.principal += x;
         if (s.bal > 0 && prepay.mode === 'reduce') setLevel(s, k + 1, false);
         if (s.bal > 0 && prepay.mode === 'shorten') {
-          // 均等額のまま進めたときに終わる回を新しい最終回にする（あとで金利が変わって出し直すときも、この最終回までで返す）
           s.adj = null; s.adjX = null;
           const c = clone(s), r0 = aprAt(k + 1);
           let end = s.end;
@@ -200,7 +173,6 @@
     });
   }
 
-  // 元金均等：毎回の元金を同じにし、利息は残高に応じて減る（単位未満は切捨て、差は最終回で調整）
   function simulatePrincipal(o, u) {
     const n = o.n, prepay = o.prepay && o.prepay.amount > 0 ? o.prepay : null;
     let c = floorU(o.P / n, u), bal = o.P;
@@ -232,11 +204,6 @@
     }, extra);
   }
 
-  // ---------------- 金利のプリセット（app.js から使う） ----------------
-  // 値は各社の公表値の転記。審査・時期・申込方法で変わるので、出典と確認日を必ず画面に出す
-  //   group：bank（銀行）・dealer（ディーラー・信販の公表例）・range（相場の目安）
-  //   type：変動・固定、lo / hi：年利の下限・上限、rule：金利が変わったときの返済額（分かっているときだけ）
-  //   official：true は会社の公式ページ、false は比較記事などの二次情報
   const RATES_CHECKED = '2026-10-30';
   const PRESETS = [
     { id: 'mufg', group: 'bank', name: '三菱UFJ銀行 ネットDEマイカーローン', type: '変動', lo: 0.02375, hi: 0.035, rule: '5y125', official: true,
@@ -267,14 +234,9 @@
       url: 'https://221616.com/guide/loan/car-loan/', src: 'ガリバーの解説記事（2025-07-11更新）', note: '相場の目安です' }
   ];
 
-  // ---------------- 逆算：月々の支払額から借りられる額 ----------------
-  // 月額（元金均等は初回の額）が target 円以下になる最大の借入額（円）。残価・ボーナス・端数の単位は o のまま。
-  // 比べるのは単位未満を切り捨てた月額（広告や見積書の「月々○円」と同じ）。切り捨てた端数は調整の回で払うので、その回の額も返す。
-  // 月額は借入額に対して増える一方なので、倍々で上限を見つけてから 2 分法で 1 円まで詰める
   function maxPrincipal(o, target) {
     if (!(target > 0)) return { errors: ['月々の支払額は0より大きい値を入れてください。'] };
     const base = Object.assign({}, o, { prepay: null, rateChanges: [] });
-    // 月額がマイナスになる小さい借入額は、どの目標より小さいとみなす
     const pay = P => { const r = simulate(Object.assign({}, base, { P })); return r.negative ? -Infinity : r.errors.length ? Infinity : (o.method === 'principal' ? r.firstPay : r.A); };
     const b = o.bonus || { mode: 'none' };
     const minP = Math.floor((o.balloon || 0) + (b.mode === 'share' ? b.share : 0)) + 1;

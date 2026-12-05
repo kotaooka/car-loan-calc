@@ -1,4 +1,3 @@
-# アプリアイコンを作る（方眼の上に、回ごとに低くなる残高の棒と、車の横顔）。python tools/make_icons.py（Pillow が必要）
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -6,12 +5,12 @@ OUT = Path(__file__).resolve().parent.parent / 'icons'
 BG, GRID, WHITE, BAR, ACC = (29, 92, 150), (50, 112, 168), (255, 255, 255), (170, 205, 240), (240, 160, 122)
 
 def draw(size, maskable=False):
-    s = 4 * size  # 4 倍で描いて縮小（縁を滑らかにする）
+    s = 4 * size
     im = Image.new('RGBA', (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     if maskable:
         d.rectangle([0, 0, s, s], fill=BG)
-        k = 0.72  # 円形に切り抜かれても収まる大きさ
+        k = 0.72
     else:
         d.rounded_rectangle([0, 0, s - 1, s - 1], radius=s * 0.2, fill=BG)
         k = 1.0
@@ -24,7 +23,6 @@ def draw(size, maskable=False):
         im.putalpha(mask)
         d = ImageDraw.Draw(im)
     c = s / 2
-    # 残高の棒（左から右へ低くなる）
     base = c + s * 0.22 * k
     left, width = c - s * 0.32 * k, s * 0.64 * k
     nb = 6
@@ -32,7 +30,6 @@ def draw(size, maskable=False):
     for i in range(nb):
         h = s * 0.50 * k * (1 - i / nb * 0.8)
         d.rectangle([left + i * bw + bw * 0.12, base - h, left + (i + 1) * bw - bw * 0.12, base], fill=BAR)
-    # 車の横顔（下側）
     cy = base - s * 0.02 * k
     body = [left + s * 0.02 * k, cy - s * 0.12 * k, left + width - s * 0.02 * k, cy]
     d.rounded_rectangle(body, radius=s * 0.04 * k, fill=WHITE)

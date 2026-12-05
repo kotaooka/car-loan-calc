@@ -1,21 +1,18 @@
-// 画面処理：入力の読み取り、返済額・残高の図・支払の内訳、比較、金利の比較表、返済表、テーマ、オフライン対応
 (function () {
   'use strict';
   const LC = window.LoanCalc;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  // 3 桁区切りで d 桁に丸める
   const fmt = (v, d = 0) => !Number.isFinite(v) ? '―' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toLocaleString('ja-JP', { minimumFractionDigits: d, maximumFractionDigits: d });
   const yen = v => fmt(Math.round(v), 0);
   const pct = (v, d = 3) => fmt(v * 100, d).replace(/0+$/, '').replace(/\.$/, '.0');
   function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 2200); }
-  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できない環境 */ } } };
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const KEY = 'car-loan-calc-inputs';
   const num = s => { const t = String(s ?? '').trim().replace(/[０-９．－，]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,\s円]/g, ''); return t === '' ? NaN : Number(t); };
   const nextMonth = () => (new Date().getMonth() + 1) % 12 + 1;
 
-  // ---- 状態 ----
   const DEF = () => ({ price: '3,000,000', down: '500,000', preset: '', apr: '3.0', n: '60', first: String(nextMonth()), method: 'level',
     balloon: '', bmode: 'none', bamt: '', binc: 'add', bshare: '', bm1: '7', bm2: '12', unit: '1', adj: 'last',
     ppk: '', ppx: '', target: '30,000', dir: 'fwd', rc: [{ k: '', apr: '' }, { k: '', apr: '' }, { k: '', apr: '' }], rule: 'recalc' });
@@ -26,7 +23,6 @@
   if (!Array.isArray(st.c.rc) || st.c.rc.length !== 3) st.c.rc = DEF().rc;
   const save = () => store.set(KEY, st);
 
-  // ---- 選択肢 ----
   const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
   const GROUPS = { bank: '銀行（公表値）', dealer: 'ディーラー・信販（支払例・キャンペーン）', range: '相場の目安' };
   const presetLabel = p => `${p.name}　${pct(p.lo)}${p.hi > p.lo ? '〜' + pct(p.hi) : ''}%（${p.type}）`;
@@ -37,7 +33,6 @@
   $('cRc').innerHTML = '<span class="lab">変わる回（その回の利息から）</span><span class="lab">変わったあとの金利 [%]</span>' +
     [0, 1, 2].map(i => `<input type="text" id="cRcK${i}" inputmode="numeric" aria-label="金利が変わる回${i + 1}"><input type="text" id="cRcA${i}" inputmode="decimal" aria-label="変わったあとの金利${i + 1}">`).join('');
 
-  // ---- 入力と状態の対応 ----
   const IN = { cPrice: 'price', cDown: 'down', cPreset: 'preset', cApr: 'apr', cN: 'n', cFirst: 'first', cBalloon: 'balloon', cBamt: 'bamt', cBshare: 'bshare', cBm1: 'bm1', cBm2: 'bm2', cUnit: 'unit', cPpk: 'ppk', cPpx: 'ppx', cTarget: 'target' };
   const findPreset = id => LC.PRESETS.find(p => p.id === id) || null;
   function fillInputs() {
@@ -45,7 +40,6 @@
     st.c.rc.forEach((r, i) => { $(`cRcK${i}`).value = r.k; $(`cRcA${i}`).value = r.apr; });
     document.querySelectorAll('[data-b]').forEach(el => { const b = el.dataset.b; el.hidden = b === 'any' ? st.c.bmode === 'none' : st.c.bmode !== b; });
     document.querySelectorAll('[data-dir]').forEach(el => { el.hidden = el.dataset.dir !== st.c.dir; });
-    // 値が入っている「条件を足す」の項目は開いておく
     if (String(st.c.balloon).trim() || st.c.bmode !== 'none') $('oBal').open = true;
     if (st.c.ppx || st.c.ppk) $('cPpBox').open = true;
     if (st.c.rc.some(r => r.k || r.apr)) $('cRcBox').open = true;
@@ -69,7 +63,6 @@
     $(`cRcA${i}`).addEventListener('input', e => { st.c.rc[i].apr = e.target.value; save(); render(); });
   });
   $('cReset').addEventListener('click', () => { st.c = DEF(); fillInputs(); save(); render(); });
-  // 例：マツダスカイプランの公表の支払例（CX-30・3 年。令和 8 年 10 月時点）と同じ条件
   $('cEx').addEventListener('click', () => {
     st.c = Object.assign(DEF(), { price: '3,190,000', down: '617,519', preset: 'mazda', apr: '5.4', n: '37', first: '2', balloon: '1,740,000', bmode: 'amount', bamt: '100,000', binc: 'total', bm1: '7', bm2: '12', unit: '100', adj: 'last' });
     fillInputs(); save(); render(); toast('マツダの公表の支払例（CX-30・3年）と同じ条件を入れました');
@@ -92,13 +85,11 @@
     segs('cChart', () => st.chart, v => { st.chart = v; })
   ];
 
-  // ---- 入力の読み取り ----
   function read() {
     const c = st.c, bad = new Set(), o = {};
     const rev = c.dir === 'rev';
     const price = num(c.price), down = String(c.down).trim() === '' ? 0 : num(c.down);
     if (rev) {
-      // 月々から借入額を出すとき：借入額は後で逆算する
       o.target = num(c.target); if (!(o.target > 0)) bad.add('cTarget');
       if (!(down >= 0)) bad.add('cDown');
       o.P = NaN;
@@ -117,7 +108,6 @@
     if (c.bmode === 'share') { o.bonus.share = num(c.bshare); if (!(o.bonus.share > 0 && (rev || o.bonus.share < o.P - o.balloon))) bad.add('cBshare'); }
     if (c.bmode !== 'none' && c.bm1 === c.bm2) { bad.add('cBm1'); bad.add('cBm2'); }
     o.round = { unit: +c.unit, adjust: c.adj };
-    // 繰上げ返済
     const pk = num(c.ppk), px = num(c.ppx);
     o.pp = null;
     if (String(c.ppk).trim() !== '' || String(c.ppx).trim() !== '') {
@@ -125,7 +115,6 @@
       if (!(px > 0)) bad.add('cPpx');
       if (!bad.has('cPpk') && !bad.has('cPpx')) o.pp = { k: pk, amount: px };
     }
-    // 金利の変化
     o.rc = [];
     c.rc.forEach((r, i) => {
       if (String(r.k).trim() === '' && String(r.apr).trim() === '') return;
@@ -141,7 +130,6 @@
   }
   const baseOf = o => ({ P: o.P, apr: o.apr, n: o.n, first: o.first, method: o.method, balloon: o.balloon, bonus: o.bonus, round: o.round });
 
-  // ---- SVG の共通部品 ----
   const svgOpen = (W, H, label) => `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)}" font-family="${esc(css('--f-ui'))}">`;
   function niceTicks(lo, hi, nt = 5) {
     const span = hi - lo || 1, raw = span / nt, p = 10 ** Math.floor(Math.log10(raw));
@@ -151,9 +139,7 @@
   }
   const NUMF = () => esc(css('--f-num'));
 
-  // ================= 計算 =================
   let R = null; const cCopy = [];
-  // 「条件を足す」の各項目の見出しに、今の設定を短く出す
   function summaries(o) {
     const c = st.c;
     const bal = [String(c.balloon).trim() ? `残価${yen(num(c.balloon))}円` : '残価なし',
@@ -164,7 +150,6 @@
     $('sRc').textContent = o.rc.length ? `${o.rc.map(r => `${r.k}回目から${pct(r.apr)}%`).join('、')}（${c.rule === '5y125' ? '5年ルール' : 'その都度計算'}）` : 'なし';
   }
 
-  // 月々から借入額を出すときの、回数ごとの上限の表
   function drawRevTable(o, down) {
     if (!o.target) { $('cRevTable').innerHTML = ''; return; }
     const base = Object.assign(baseOf(o), { P: 1 });
@@ -203,7 +188,6 @@
       if ([0, 1, 2].some(i => bad.has(`cRcK${i}`))) msgs.push(['err', '金利が変わる回は2〜最終回で入れてください。']);
       showMsgs(msgs); clear(); return;
     }
-    // 月々から借入額を出すとき：その月額で借りられる上限を借入額にして、あとは同じように計算する
     if (rev) {
       const m = LC.maxPrincipal(Object.assign(baseOf(o), { P: 1 }), o.target);
       if (m.errors.length) { msgs.push(['err', m.errors[0]]); showMsgs(msgs); clear(); return; }
@@ -212,7 +196,6 @@
     }
     const base = LC.simulate(baseOf(o));
     if (base.errors.length) { base.errors.forEach(e => msgs.push(['err', e])); showMsgs(msgs); clear(); return; }
-    // 比べるための計算
     const V = { base };
     if (o.rc.length) V.rate = LC.simulate(Object.assign(baseOf(o), { rateChanges: o.rc, rule: o.rule }));
     let ppErr = '';
@@ -224,7 +207,6 @@
     }
     R = { o, V, down };
 
-    // 注意と案内
     if (o.balloon > 0) msgs.push(['info', '残価にも最後まで利息がかかります。車を返すときは走行距離や傷の条件を満たさないと追加の支払が出ます。']);
     if (p && !p.official) msgs.push(['warn', `選んだ金利の例は${p.group === 'range' ? '相場の目安' : '販売店の掲載や比較記事'}の値で、会社の公式の値ではありません。見積書の金利で計算し直してください。`]);
     if (p && /変動/.test(p.type) && !o.rc.length) msgs.push(['info', '変動金利です。「条件を足す」の「金利の変化」で、金利が上がったときを試せます。']);
@@ -246,7 +228,6 @@
     $('cMsgs').innerHTML = list.map(([k, t]) => `<div class="msg ${k}">${k === 'err' ? '× ' : k === 'warn' ? '! ' : ''}${esc(t)}</div>`).join('');
   }
 
-  // 返済額の要点
   function kpiItems(r, o, down, rev) {
     const princ = o.method === 'principal';
     const bonusPay = r.rows.find(x => x.bonus);
@@ -260,7 +241,6 @@
     if (!princ && r.adjK != null && r.adjK !== r.count) items.push(['', `${r.adjK === 1 ? '初回' : `${r.adjK}回目`}（端数の調整）`, `${yen(r.adjPay)}<small> 円</small>`, (d => `月額との差${d >= 0 ? '+' : '−'}${yen(Math.abs(d))}円`)(r.adjPay - r.A - (bonusPay && bonusPay.k === r.adjK ? bonusPay.pay - r.A : 0))]);
     if (bonusPay) items.push(['', 'ボーナス月の支払額', `${yen(bonusPay.pay)}<small> 円</small>`, `${o.bonus.months.map(m => m + '月').join('・')}、${r.rows.filter(x => x.bonus).length}回`]);
     items.push(['', o.balloon > 0 ? '最終回（残価）' : '最終回', `${yen(r.finalPay)}<small> 円</small>`, `${r.count}回目・${r.rows[r.count - 1].month}月`]);
-    // 元金均等にしたときの利息の差（残価・ボーナスがないときだけ）
     let alt = `借入額の${fmt(r.totalInterest / o.P * 100, 1)}%`;
     if (!princ && !(o.balloon > 0) && o.bonus.mode === 'none') {
       const pr = LC.simulate({ P: o.P, apr: o.apr, n: o.n, first: o.first, round: o.round, method: 'principal' });
@@ -274,7 +254,6 @@
     $('cTitle').textContent = rev ? `借りられる額（月々${yen(o.target)}円まで）` : `返済額（借入${yen(o.P)}円・${pct(o.apr)}%・${o.n}回）`;
     $('cKpi').innerHTML = kpiItems(r, o, down, rev).map(([cls, lab, val, sub]) => `<div class="${cls}"><span>${esc(lab)}</span><b>${val}</b><small>${esc(sub)}</small></div>`).join('');
   }
-  // スマホ用の要約
   function drawSummary(r, o, rev, down) {
     const princ = o.method === 'principal';
     $('cSum').innerHTML = rev ? `<span class="lab">借りられる額の上限</span><b>${esc(yen(o.P))}<small> 円</small></b><span class="sub">頭金を足すと${esc(yen(o.P + down))}円・利息の合計${esc(yen(r.totalInterest))}円</span><a href="#cKpi" class="more">詳しい結果へ</a>` :
@@ -283,7 +262,6 @@
     $('cSum').querySelector('.more').addEventListener('click', e => { e.preventDefault(); const y = $('cKpi').getBoundingClientRect().top + scrollY - document.querySelector('header.top').offsetHeight - 60; window.scrollTo({ top: y, behavior: 'smooth' }); });
   }
 
-  // 借入残高の推移（契約どおり・金利の変化・期間短縮・返済額軽減）
   const SERIES = [['base', '契約どおり', '--s1'], ['rate', '金利の変化あり', '--s2'], ['short', '繰上げ（期間短縮）', '--s3'], ['reduce', '繰上げ（返済額軽減）', '--s4']];
   function drawBalance(V, o) {
     const el = $('cFig'), narrow = el.clientWidth && el.clientWidth < 480;
@@ -305,7 +283,6 @@
       const pts = [[0, o.P], ...r.rows.map(x => [x.k, x.balance])];
       s += `<polyline fill="none" stroke="${css(c)}" stroke-width="${i ? 2 : 2.6}" ${i === 1 ? 'stroke-dasharray="6 3"' : ''} points="${pts.map(([k, b]) => `${X(k).toFixed(1)},${Y(b).toFixed(1)}`).join(' ')}"/>`;
     });
-    // 残価：最終回の前の残高を示す
     if (o.balloon > 0) { const y = Y(o.balloon); s += `<line x1="${L}" x2="${W - Rm}" y1="${y}" y2="${y}" stroke="${css('--muted')}" stroke-dasharray="3 3"/><text x="${L + 6}" y="${y - 4}" font-size="10.5" fill="${css('--muted')}">残価${esc(fmt(o.balloon / 1e4, 1))}万円</text>`; }
     el.innerHTML = s + '</svg>';
     $('cFigTitle').textContent = '借入残高の推移';
@@ -313,7 +290,6 @@
     $('cFigNote').textContent = o.balloon > 0 ? '残価の分は最後まで残高が下がらず、利息がかかり続けます。' : V.short ? '期間短縮は早く0になり、返済額軽減は同じ回に0になります。' : '';
   }
 
-  // 毎回の支払の内訳（契約どおり）
   function drawBars(r) {
     $('cFigTitle').textContent = '毎回の支払の内訳';
     $('cLegend').innerHTML = '<span style="--c:var(--s1)">元金</span><span style="--c:var(--s2)">利息</span>';
@@ -321,7 +297,6 @@
     const el = $('cFig'), narrow = el.clientWidth && el.clientWidth < 480;
     const W = narrow ? 420 : 600, H = narrow ? 210 : 230, L = 52, Rm = 14, T = 24, Bm = 30;
     const rows = r.rows, n = rows.length;
-    // 最終回に残価があると棒が高くなりすぎるので、目盛りは残価を除いた最大で決める
     const capV = Math.max(...rows.filter((x, i) => !(r.balloon > 0 && i === n - 1)).map(x => x.pay));
     const yt0 = niceTicks(0, capV, 4), ymax = yt0.t[yt0.t.length - 1] < capV ? yt0.t[yt0.t.length - 1] + yt0.step : yt0.t[yt0.t.length - 1];
     const bw = (W - L - Rm) / n, Y = v => T + (ymax - Math.min(v, ymax)) / ymax * (H - T - Bm);
@@ -342,7 +317,6 @@
     el.innerHTML = s + '</svg>';
   }
 
-  // 比べる：返済方式、残価の有無、繰上げ返済、金利の変化
   function drawCompare(V, o, ppErr) {
     const head = ['', '回数', '月々', '最終回', '利息の合計', '差'];
     const sec = [], copy = [];
@@ -353,7 +327,6 @@
     };
     const grp = t => { copy.push([t]); return `<tr><th colspan="6" style="padding-top:10px;color:var(--ink);font-weight:700">${esc(t)}</th></tr>`; };
     const b = V.base;
-    // 比べるもの（残価・繰上げ返済・金利の変化）があるときだけ表を出す。元金均等との差は「利息の合計」に出している
     if (o.balloon > 0) {
       const nb = LC.simulate(Object.assign(baseOf(o), { balloon: 0 }));
       sec.push(grp('残価（据置）'));
@@ -378,14 +351,12 @@
     $('cCmpBox').hidden = !sec.length;
     $('cCmp').innerHTML = `<table class="sch"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${sec.join('')}</tbody></table>` +
       '<p class="hint">金額は円。「差」は各まとまりの最初の行と比べた利息の差です。</p>';
-    // コピー用：要点と比較
     cCopy.push(['項目', '値']);
     cCopy.push(['借入額', o.P], ['金利（実質年率）%', +(o.apr * 100).toFixed(4)], ['支払回数', o.n], ['初回の支払月', o.first]);
     kpiItems(b, o, R.down).forEach(([, lab, val]) => cCopy.push([lab, val.replace(/<[^>]+>/g, '').replace(/[,\s円]/g, '')]));
     cCopy.push([]); cCopy.push(head.map(h => h || '比べるもの')); copy.forEach(c => cCopy.push(c));
   }
 
-  // ================= 金利の比較 =================
   const rCopy = [];
   function renderRates() {
     const { o, bad, rev } = read();
@@ -396,7 +367,6 @@
     const princ = o.method === 'principal';
     const opts = `${o.n}回${o.balloon > 0 ? `・残価${yen(o.balloon)}円` : ''}${o.bonus.mode !== 'none' ? '・ボーナス併用' : ''}・${princ ? '元金均等' : '元利均等'}`;
     $('rTitle').textContent = '金利の比較';
-    // 借入額 → 月々：各金利の月々と利息。月々 → 借入額：各金利で借りられる額と、それを借りたときの利息
     let val, cols;
     if (rev) {
       $('rCond').textContent = `今の条件（月々${yen(o.target)}円まで・${opts}）で、各社の金利の下限と上限のときに借りられる額と利息の合計です。`;
@@ -429,11 +399,9 @@
     }));
   }
 
-  // ================= 返済表 =================
   const tCopy = [];
   function renderTable() {
     tCopy.length = 0;
-    // 計算タブと同じ入力で計算する
     renderCalc();
     if (!R) { $('tKpi').innerHTML = ''; $('tTable').innerHTML = '<div class="msg err">× 「計算」タブの赤い欄の値を確かめてください。</div>'; return; }
     const avail = SERIES.filter(([k]) => R.V[k]);
@@ -454,7 +422,6 @@
     $('tTable').innerHTML = `<table class="sch"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
-  // ---- 表示の切り替え ----
   function render() {
     segUpd.forEach(f => f());
     if (!['calc', 'rates', 'table', 'explain'].includes(st.mode)) st.mode = 'calc';
@@ -469,7 +436,7 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
     function fallback() {
       const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
-      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* 失敗 */ }
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) { }
       ta.remove(); toast(ok ? 'コピーしました。Excelに貼り付けられます' : 'コピーできませんでした。表を選んでコピーしてください');
     }
   }
@@ -477,7 +444,6 @@
   $('rCopy').addEventListener('click', () => copyRows(rCopy));
   $('tCopy').addEventListener('click', () => copyRows(tCopy));
 
-  // ---- テーマ（kotaooka.github.io の各ツールで共通のキー） ----
   const THEMES = ['auto', 'light', 'dark'], THEME_LABEL = { auto: '表示：自動', light: '表示：ライト', dark: '表示：ダーク' }, THEME_KEY = 'qc-workbench-theme';
   const readTheme = () => { try { const t = localStorage.getItem(THEME_KEY); return THEMES.includes(t) ? t : 'auto'; } catch (e) { return 'auto'; } };
   let theme = readTheme();
@@ -487,7 +453,7 @@
   }
   $('themeBtn').addEventListener('click', () => {
     theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
-    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* 保存できない環境 */ }
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { }
     applyTheme(theme);
   });
   window.addEventListener('storage', e => { if (e.key === THEME_KEY || e.key === null) { theme = readTheme(); applyTheme(theme); } });
@@ -497,10 +463,8 @@
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
 
-  // ---- 初期表示 ----
   fillInputs(); render();
 
-  // ---- オフライン対応 ----
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').then(reg => {
@@ -508,7 +472,7 @@
           const w = reg.installing; if (!w) return;
           w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast('新しい版を取り込みました。開き直すと反映されます'); });
         });
-      }).catch(() => { /* 登録できない環境 */ });
+      }).catch(() => { });
     });
   }
 })();

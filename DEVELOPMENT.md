@@ -48,3 +48,19 @@ node tests/test.js    # 不一致があれば終了コード 1
 - **逆算**：`maxPrincipal(o, target)` は、月額（元金均等は初回）が target 以下になる最大の借入額を、倍々で上限を見つけてから 2 分法で 1 円まで探します。月額がマイナスになる小さい借入額（ボーナス・残価だけで返しきる）は `negative` として目標より小さいとみなします
 - **入力の保存**：localStorage のキー `car-loan-calc-inputs`。読み書きはすべて try/catch で囲み、保存できない環境でも動きます
 - **テーマ**：kotaooka.github.io の各ツールで共通のキー `qc-workbench-theme`
+
+## ツールの使い方
+
+### `tools/screenshots.py`
+
+- README 用のスクリーンショットを撮り直す（計算・金利の比較・スマホ）（docs/screenshots/ に保存）
+
+```
+pip install playwright && python -m playwright install chromium
+npm pack @fontsource/biz-udpgothic @fontsource/ibm-plex-mono  → 展開したフォルダを FONT_DIR に置く
+python -m http.server 8765   （リポジトリのルートで起動しておく）
+python tools/screenshots.py [FONT_DIR]
+```
+
+- あわせて SNS 共有用の og.png（1200×630、地の色 #1d5c96）をリポジトリのルートに作る
+- 画面と同じ字体（BIZ UDPGothic・IBM Plex Mono）で撮るため、Google Fonts への要求を手元のフォントで返す
