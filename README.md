@@ -1,16 +1,36 @@
-# 自動車ローン計算機（car-loan-calc）
+<div align="center">
 
-借入額・金利（実質年率）・支払回数から、自動車ローンの**月々の支払額**と**利息の合計**を求める Web ツールです。ディーラーの残価設定ローン（据置）、ボーナス併用、月額の端数の扱い、繰上げ返済、変動金利の上昇を計算でき、銀行・ディーラーの金利の例と比べられます。
+<img src="icons/icon-512.png" width="112" alt="">
 
-**https://kotaooka.github.io/car-loan-calc/**
+<h1>自動車ローン計算機（car-loan-calc）</h1>
+
+<p><b>借入額・金利（実質年率）・支払回数から、自動車ローンの月々の支払額と利息の合計を求める Web ツールです。</b><br>
+ディーラーの残価設定ローン（据置）、ボーナス併用、月額の端数の扱い、繰上げ返済、変動金利の上昇を計算でき、銀行・ディーラーの金利の例と比べられます。</p>
+
+<p>
+<a href="https://kotaooka.github.io/car-loan-calc/"><b>Web 版を開く</b></a> ·
+<a href="#できること"><b>できること</b></a> ·
+<a href="#計算の定義"><b>計算の定義</b></a> ·
+<a href="#計算の検証"><b>計算の検証</b></a>
+</p>
+
+<p>
+<a href="https://github.com/kotaooka/car-loan-calc/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/kotaooka/car-loan-calc/test.yml?branch=main&style=flat&label=tests" alt="tests"></a>
+<img src="https://img.shields.io/badge/PWA-offline-1d5c96?style=flat" alt="PWA offline">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/car-loan-calc?style=flat&color=1d5c96" alt="License"></a>
+</p>
+
+<p>
+<img src="docs/screenshots/main.png" width="800" alt="計算の画面">
+</p>
+
+</div>
 
 インストールは不要で、ブラウザで開くだけで使えます。
 
 - **入力したデータやファイルは、この端末の外に送りません**。計算はすべてブラウザの中で行います
 - 画面の字体（BIZ UDPゴシック・IBM Plex Mono）は Google Fonts から読み込むため、開いたときに Google のサーバーへ接続します
 - 一度開けば**オフラインでも動きます**。スマートフォンやPCにアプリとして追加することもできます。スマートフォンでは、基本の項目のすぐ下に月々の支払額（または借りられる額）を表示します
-
-![計算の画面](docs/screenshots/main.png)
 
 ---
 
