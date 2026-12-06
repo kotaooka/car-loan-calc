@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>自動車ローン返済計算ツール｜残価設定・ボーナス・繰上げ返済</title>
+<meta name="description" content="自動車ローンの毎月の返済額と利息を求める。残価設定（据置）、ボーナス併用、端数の調整、繰上げ返済（期間短縮・返済額軽減）、変動金利の上昇（5年ルール・125%ルール）、銀行・ディーラーの金利の比較にも対応">
+<link rel="canonical" href="https://kotaooka.github.io/car-loan-calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="自動車ローン返済計算ツール｜残価設定・ボーナス・繰上げ返済">
+<meta property="og:description" content="自動車ローンの毎月の返済額と利息を求める。残価設定（据置）、ボーナス併用、端数の調整、繰上げ返済（期間短縮・返済額軽減）、変動金利の上昇（5年ルール・125%ルール）、銀行・ディーラーの金利の比較にも対応">
+<meta property="og:url" content="https://kotaooka.github.io/car-loan-calc/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://kotaooka.github.io/car-loan-calc/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="自動車ローン計算機：借入残高が回ごとに減っていく様子を、繰上げ返済の有無で比べた図">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e1f3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="自動車ローン">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@400;500;700&family=Sora:wght@400;600&display=swap">
+<style>
+/* A案「夜のプライベートバンキング」：藍の帯に、すりガラスの結果の面が重なる。入力の面は白く平らに、飾りは結果の面だけに集める。ライトのみ */
+:root {
+  --navy: #0e1f3a;
+  --navy2: #1d3d6b;
+  --gold: #a8823e;
+  --bg: #eef1f5;
+  --surface: #ffffff;
+  --field: #f6f8fb;
+  --ink: #18212d;
+  --ink2: #434f5f;
+  --muted: #5f6979;
+  --line: #d4dae3;
+  --grid: #e5e9ef;
+  --accent: #1d3d6b;
+  --accent-ink: #ffffff;
+  --accent-weak: #e6ecf5;
+  --ok: #17703a; --ok-weak: #e3f2e8;
+  --warn: #8a5300; --warn-weak: #f8eddb;
+  --ng: #b0281f; --ng-weak: #f9e5e3;
+  --s1: #2a6fd6; --s2: #d9773a; --s3: #2e9e7e; --s4: #8c5bd6;
+  --f-ui: "M PLUS 2", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --f-num: "Sora", "M PLUS 2", system-ui, sans-serif;
+  --r: 14px;
+  --r-s: 8px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --wide: 1120px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.7; text-autospace: normal; padding-top: env(safe-area-inset-top, 0px); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+
+/* ===== 藍の帯：ツール名とタブ（上に留まる） ===== */
+header.top { position: relative; z-index: 5; background: var(--navy); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.06); }
+.top-in { max-width: var(--wide); margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 24px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand .mark { width: 24px; height: 24px; flex: 0 0 auto; }
+.brand h1 { font-size: 1.1rem; font-weight: 700; margin: 0; letter-spacing: .08em; color: #fff; white-space: nowrap; }
+nav.tabs { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs button { flex: 0 0 auto; border: 0; background: none; color: rgba(255,255,255,.74); font: inherit; font-size: .9rem; letter-spacing: .06em; padding: 20px 14px 18px; cursor: pointer; border-bottom: 2px solid transparent; transition: color .3s var(--ease), border-color .3s var(--ease); }
+nav.tabs button:hover { color: #fff; }
+nav.tabs button[aria-selected="true"] { color: #fff; font-weight: 700; border-bottom-color: var(--gold); }
+nav.tabs button:focus-visible { outline: 2px solid #fff; outline-offset: -6px; border-radius: 6px; }
+
+/* 帯の続き：ここに入力と結果の面が重なる */
+.hero { color: #fff;
+  background:
+    radial-gradient(520px 260px at 80% 40%, rgba(168,130,62,.30), transparent 70%),
+    radial-gradient(560px 320px at 10% 110%, rgba(42,111,214,.38), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='220' viewBox='0 0 560 220'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07'%3E%3Ccircle cx='470' cy='250' r='120'/%3E%3Ccircle cx='470' cy='250' r='150'/%3E%3Ccircle cx='470' cy='250' r='180'/%3E%3Ccircle cx='470' cy='250' r='210'/%3E%3Ccircle cx='470' cy='250' r='240'/%3E%3C/g%3E%3C/svg%3E") right top / auto 100% no-repeat,
+    linear-gradient(180deg, var(--navy) 0%, var(--navy2) 100%); }
+.hero-in { max-width: var(--wide); margin: 0 auto; padding: 14px 20px 148px; }
+.hero .lead { margin: 0; font-size: .82rem; letter-spacing: .1em; color: rgba(255,255,255,.8); }
+
+/* ===== 本文 ===== */
+.wrap { position: relative; z-index: 1; max-width: var(--wide); margin: -124px auto 0; padding: 0 20px 8px; display: flex; flex-direction: column; gap: 20px; }
+.panel { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .panel { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; box-shadow: 0 1px 2px rgba(14,31,58,.06); }
+.box h2 { font-size: 1rem; font-weight: 700; margin: 0; letter-spacing: .05em; }
+.box h3 { font-size: .86rem; margin: 0; color: var(--ink2); font-weight: 700; }
+.hint { font-size: .8rem; color: var(--muted); margin: 0; line-height: 1.65; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 12px; align-items: end; }
+.fields.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.fields > .hint.wide { grid-column: 1 / -1; margin-top: -4px; }
+.hint.std.ng { color: var(--ng); }
+.field label, .field .lab { font-size: .8rem; font-weight: 500; color: var(--ink2); letter-spacing: .02em; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+input[type="text"], select { width: 100%; font: 400 1rem var(--f-num); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: var(--r-s); padding: 9px 11px; transition: border-color .25s var(--ease), background-color .25s var(--ease), box-shadow .25s var(--ease); }
+input[type="text"]:hover, select:hover { border-color: #b9c2cf; }
+input[type="text"]:focus, select:focus { background: #fff; border-color: var(--navy2); box-shadow: 0 0 0 3px rgba(29,61,107,.14); }
+select.ui { font-family: var(--f-ui); font-weight: 400; font-size: .92rem; }
+input.bad, select.bad { border-color: var(--ng); background: var(--ng-weak); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: inherit; font-size: .86rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 16px; cursor: pointer; transition: border-color .25s var(--ease), background-color .25s var(--ease); }
+.btn:hover { border-color: var(--navy2); background: var(--accent-weak); }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--navy2); outline-offset: 2px; }
+/* 切替：選択中は藍の地に金茶の点 */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; }
+.seg button { border: 0; background: transparent; color: var(--ink2); font: inherit; font-size: .85rem; padding: 6px 12px; border-radius: 7px; cursor: pointer; transition: background-color .25s var(--ease), color .25s var(--ease); }
+.seg button:hover { color: var(--ink); background: rgba(29,61,107,.06); }
+.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; font-weight: 700; }
+.seg button[aria-pressed="true"]::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-right: 7px; vertical-align: 2px; }
+.seg.dir, .field .seg { display: flex; }
+.field .seg button { flex: 1 1 auto; padding: 6px 8px; white-space: nowrap; }
+.seg.dir button { flex: 1 1 0; padding: 8px 6px; }
+.privacy { font-size: .8rem; color: var(--ok); margin: 0; }
+.msg { border-radius: var(--r-s); padding: 9px 12px; font-size: .86rem; line-height: 1.6; }
+.msg.err { background: var(--ng-weak); color: var(--ng); }
+.msg.warn { background: var(--warn-weak); color: var(--warn); }
+.msg.ok { background: var(--ok-weak); color: var(--ok); }
+.msg.info { background: var(--accent-weak); color: var(--ink); }
+.msgs { display: flex; flex-direction: column; gap: 6px; }
+.msgs:empty { display: none; }
+.sub { border-top: 1px dashed var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ===== 結果の面：すりガラス（帯に重なる） ===== */
+.box.glass {
+  --muted: var(--ink2);
+  position: relative; border-radius: 18px; padding: 22px 22px 20px;
+  background: linear-gradient(160deg, rgba(255,255,255,.86), rgba(255,255,255,.76));
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.75);
+  box-shadow: 0 28px 60px -24px rgba(8,20,40,.55), 0 2px 6px rgba(8,20,40,.08), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.box.glass h2 { display: flex; align-items: center; gap: 10px; font-size: .95rem; }
+.box.glass h2::before { content: ""; width: 18px; height: 2px; background: var(--gold); flex: 0 0 auto; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .box.glass { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .box.glass { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--line); }
+}
+
+/* 結果の数字 */
+.kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
+.kpi div { padding: 10px 0; border-bottom: 1px solid rgba(24,33,45,.12); min-width: 0; }
+.kpi span { display: block; font-size: .76rem; color: var(--ink2); letter-spacing: .02em; }
+.kpi b { font: 600 1.1rem var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: .01em; }
+.kpi small { font-size: .72rem; color: var(--muted); }
+.kpi > div > small { display: block; line-height: 1.45; margin-top: 2px; }
+.kpi b small { font-family: var(--f-ui); font-size: .72rem; font-weight: 400; color: var(--muted); margin-left: 2px; }
+.kpi .ng b { color: var(--ng); } .kpi .ok b { color: var(--ok); }
+/* 月々の支払額：藍の札に金茶の数字 */
+.kpi .main, .sum:not(:empty) {
+  background: radial-gradient(120% 140% at 100% 0%, rgba(168,130,62,.16), transparent 55%), var(--navy);
+  color: #fff; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(168,130,62,.55), 0 10px 24px -14px rgba(8,20,40,.7);
+}
+.kpi .main { grid-column: 1 / -1; padding: 14px 20px 14px; margin: 2px 0 6px; border: 0; }
+.kpi .main span { color: rgba(255,255,255,.82); font-size: .84rem; letter-spacing: .08em; }
+.kpi .main b { display: block; font-size: clamp(2.3rem, 4.4vw, 3rem); line-height: 1.15; color: var(--gold); letter-spacing: .01em; margin-top: 2px; }
+.kpi .main b small { font-size: .95rem; color: rgba(255,255,255,.82); margin-left: 6px; }
+.kpi .main > small { color: rgba(255,255,255,.72); font-size: .74rem; }
+@media (max-width: 480px) { .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; } }
+
+/* スマホ用の要約：狭い画面だけ、入力の途中に月々の支払額を出す */
+.sum { display: none; }
+@media (max-width: 760px) {
+  .sum:not(:empty) { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; padding: 14px 18px; }
+  .sum .lab { grid-column: 1 / -1; font-size: .8rem; letter-spacing: .08em; color: rgba(255,255,255,.82); }
+  .sum b { font: 600 2rem var(--f-num); color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .sum b small { font-family: var(--f-ui); font-size: .85rem; font-weight: 400; color: rgba(255,255,255,.82); margin-left: 4px; }
+  .sum .sub { grid-column: 1 / -1; font-size: .8rem; color: rgba(255,255,255,.78); border: 0; padding: 0; }
+  .sum .more { grid-row: 2; grid-column: 2; font-size: .82rem; color: #fff; }
+}
+
+/* 図 */
+.figure { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.figure svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.figure .pick { cursor: pointer; }
+.figure .pick:hover rect.hit { fill: var(--accent-weak); }
+/* 残高の線を左から引く（初回の表示だけ。app.js が class="reveal" を付ける） */
+#cFig .reveal { transform-box: fill-box; transform-origin: left center; animation: reveal 1.4s var(--ease) both; }
+@keyframes reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.legend { display: flex; gap: 14px; font-size: .78rem; color: var(--ink2); flex-wrap: wrap; }
+.legend:empty { display: none; }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 10px; margin-right: 5px; vertical-align: -1px; background: var(--c); border-radius: 2px; }
+.legend span.line::before { height: 3px; vertical-align: 3px; }
+.legend span.dash::before { height: 10px; background: transparent; border: 1.5px dashed var(--c); box-sizing: border-box; }
+.hint:empty { display: none; }
+
+/* 表 */
+table.res { border-collapse: collapse; width: 100%; font-size: .88rem; }
+table.res th { text-align: left; font-weight: 400; color: var(--ink2); padding: 6px 8px 6px 0; vertical-align: top; }
+table.res th small { display: block; color: var(--muted); font-size: .74rem; }
+table.res td { font-family: var(--f-num); font-variant-numeric: tabular-nums; padding: 6px 0 6px 8px; text-align: right; white-space: nowrap; vertical-align: top; }
+table.res td .u { color: var(--muted); font-size: .8rem; margin-left: 3px; font-family: var(--f-ui); }
+table.res thead th { font-size: .78rem; color: var(--muted); text-align: right; padding-bottom: 2px; }
+table.res thead th:first-child { text-align: left; }
+table.res tr + tr { border-top: 1px solid var(--grid); }
+table.res tr.cur { background: var(--accent-weak); }
+.scroll { overflow-x: auto; }
+.judge { display: inline-block; border-radius: 4px; padding: 0 6px; margin-left: 6px; font-family: var(--f-ui); font-size: .8rem; font-weight: 700; }
+.judge.ok { background: var(--ok-weak); color: var(--ok); }
+.judge.ng { background: var(--ng-weak); color: var(--ng); }
+.judge.warn { background: var(--warn-weak); color: var(--warn); }
+
+/* 金利の変化の行 */
+.rc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 12px; }
+.rc .lab { font-size: .8rem; color: var(--ink2); }
+/* 返済表・比較の表 */
+table.sch { border-collapse: collapse; width: 100%; font-size: .85rem; }
+table.sch th, table.sch td { padding: 5px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+table.sch thead th { font-size: .76rem; color: #fff; font-weight: 500; letter-spacing: .04em; text-align: right; background: var(--navy); position: sticky; top: 0; }
+table.sch thead th:first-child, table.sch tbody th { text-align: left; }
+table.sch tbody th { font-weight: 400; color: var(--ink2); }
+table.sch tbody th small { display: block; color: var(--muted); font-size: .72rem; }
+table.sch td { font-family: var(--f-num); font-variant-numeric: tabular-nums; text-align: right; }
+table.sch tr.bonus td, table.sch tr.bonus th { background: var(--accent-weak); }
+table.sch tr.adj td:nth-child(3) { color: var(--accent); font-weight: 600; }
+table.sch tr.pre td { background: var(--ok-weak); }
+table.sch tr.best td { font-weight: 700; }
+table.sch td.ng { color: var(--ng); }
+table.sch td .u { color: var(--muted); font-size: .76rem; margin-left: 2px; font-family: var(--f-ui); }
+.sch-wrap { max-height: 70vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+/* 逆算 */
+.rev { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rev div { background: var(--field); border-radius: var(--r-s); padding: 6px 10px; min-width: 0; }
+.rev span { display: block; font-size: .72rem; color: var(--ink2); }
+.rev b { font: 600 1.15rem var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rev .main b { color: var(--navy2); }
+.rev b small { font-family: var(--f-ui); font-size: .72rem; font-weight: 400; color: var(--muted); margin-left: 2px; }
+.rev small.s { display: block; font-size: .72rem; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+table.revn { border-collapse: collapse; width: 100%; font-size: .84rem; margin-top: 4px; }
+table.revn th, table.revn td { padding: 4px 6px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+table.revn th { text-align: left; font-weight: 400; color: var(--ink2); }
+table.revn td { font-family: var(--f-num); font-variant-numeric: tabular-nums; text-align: right; }
+table.revn tr.cur { background: var(--accent-weak); }
+/* 金利の比較 */
+table.pr { border-collapse: collapse; width: 100%; font-size: .85rem; }
+table.pr th, table.pr td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+table.pr thead th { font-size: .76rem; font-weight: 500; letter-spacing: .04em; color: #fff; text-align: right; background: var(--navy); white-space: nowrap; }
+table.pr thead th:first-child { text-align: left; border-top-left-radius: 8px; }
+table.pr thead th:last-child { border-top-right-radius: 8px; }
+table.pr tbody th { text-align: left; font-weight: 700; min-width: 200px; }
+table.pr tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: .74rem; line-height: 1.55; }
+table.pr tbody th small a { color: inherit; }
+table.pr td { font-family: var(--f-num); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+table.pr tr.grp th { background: var(--bg); color: var(--ink2); font-size: .8rem; letter-spacing: .04em; }
+table.pr tbody tr[data-id] { cursor: pointer; transition: background-color .2s var(--ease); }
+table.pr tbody tr[data-id]:hover { background: var(--accent-weak); }
+table.pr tbody tr.cur { background: var(--accent-weak); }
+table.pr tbody tr.cur > th { box-shadow: inset 3px 0 0 var(--gold); }
+.tag { display: inline-block; font-family: var(--f-ui); font-size: .72rem; font-weight: 400; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 6px; color: var(--ink2); }
+.tag.sec { border-color: var(--warn); color: var(--warn); }
+
+/* 条件を足す */
+.opts { gap: 0; }
+.opts h2 { margin-bottom: 6px; }
+.opts details.opt { border-top: 1px solid var(--grid); padding: 12px 0; }
+.opts .row { margin-top: 14px; }
+details.opt > summary { cursor: pointer; font-weight: 700; font-size: .94rem; list-style: none; border-radius: 6px; }
+details.opt > summary::-webkit-details-marker { display: none; }
+details.opt > summary::before { content: "＋"; display: inline-block; width: 1.3em; color: var(--accent); font-weight: 400; }
+details.opt[open] > summary::before { content: "－"; }
+details.opt > summary small { display: block; margin: 2px 0 0 1.3em !important; font-weight: 400; color: var(--muted); font-size: .78rem; }
+details.opt[open] > summary { margin-bottom: 8px; }
+details.opt .inner { display: flex; flex-direction: column; gap: 12px; }
+
+/* 解説 */
+.explain { line-height: 1.85; display: block; padding: 28px 32px; }
+.explain h1 { font-size: 1.3rem; margin: 0 0 10px; letter-spacing: .04em; }
+.explain h2 { font-size: 1.08rem; margin: 32px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.explain h3 { font-size: .98rem; margin: 20px 0 6px; }
+.explain h4 { font-size: .92rem; margin: 14px 0 4px; }
+.explain pre { background: var(--field); border: 1px solid var(--line); border-radius: var(--r-s); padding: 10px 14px; overflow-x: auto; font-size: .85rem; }
+.explain code { font-family: var(--f-num); }
+.explain table { border-collapse: collapse; font-size: .85rem; margin: 8px 0; }
+.explain th, .explain td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.explain th { background: var(--field); color: var(--ink2); font-weight: 700; }
+.explain hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.explain .figure { max-width: 460px; margin: 8px 0; }
+@media (max-width: 760px) { .explain { padding: 20px 18px; } .explain table { display: block; overflow-x: auto; } }
+
+/* ===== フッター（藍） ===== */
+footer.foot { margin-top: 48px; background: var(--navy); color: rgba(255,255,255,.78); font-size: .8rem; }
+.foot-in { max-width: var(--wide); margin: 0 auto; padding: 28px 20px calc(30px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.foot-in .name { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; letter-spacing: .08em; margin-right: auto; }
+.foot-in .name svg { width: 18px; height: 18px; }
+footer.foot a { color: #fff; }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--navy); color: #fff; padding: 9px 18px; border-radius: 999px; font-size: .85rem; box-shadow: 0 10px 30px -10px rgba(8,20,40,.6); z-index: 10; width: max-content; max-width: calc(100vw - 32px); text-align: center; }
+
+/* 支援リンク：本文の文字色を引き継ぎ、印刷では隠す */
+.support a { color: inherit; white-space: nowrap; }
+@media print { .support { display: none !important; } }
+
+/* ===== スマホ ===== */
+@media (max-width: 760px) {
+  .top-in { flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-height: 0; }
+  .brand { padding: 12px 16px 2px; }
+  nav.tabs { margin-left: 0; padding: 0 6px; }
+  nav.tabs button { padding: 10px 12px 11px; font-size: .88rem; }
+  .hero-in { padding: 8px 16px 76px; }
+  .wrap { margin-top: -60px; padding: 0 12px 8px; gap: 16px; }
+  .col { gap: 16px; }
+  .box { padding: 16px; }
+  .box.glass { padding: 18px 16px 16px; }
+  .kpi .main { padding: 12px 16px; }
+}
+
+/* ===== 動きを減らす設定 ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12Z" fill="none" stroke="#a8823e" stroke-width="1.5"/><path d="M12 8 16 12 12 16 8 12Z" fill="#a8823e"/></svg>
+      <h1>自動車ローン計算機</h1>
+      <button class="btn theme" id="themeBtn" type="button" hidden>表示：自動</button>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="calc" type="button">計算</button>
+      <button role="tab" aria-selected="false" data-tab="rates" type="button">金利の比較</button>
+      <button role="tab" aria-selected="false" data-tab="table" type="button">返済表</button>
+      <button role="tab" aria-selected="false" data-tab="explain" type="button">解説</button>
+    </nav>
+  </div>
+</header>
+<div class="hero">
+  <div class="hero-in"><p class="lead">元利均等 / 残価設定 / 繰上げ返済</p></div>
+</div>
+
+<main class="wrap">
+  <!-- ===== 計算 ===== -->
+  <section class="panel" id="calcPanel">
+    <div class="col">
+      <div class="box">
+        <div class="seg dir" id="cDir" role="group" aria-label="計算の向き"><button type="button" data-v="fwd" aria-pressed="true">借入額 → 月々</button><button type="button" data-v="rev" aria-pressed="false">月々 → 借入額</button></div>
+        <div class="fields">
+          <div class="field" data-dir="fwd"><label for="cPrice">支払う額（車両・諸費用）[円]</label><input type="text" id="cPrice" inputmode="numeric"></div>
+          <div class="field" data-dir="rev"><label for="cTarget">払える月々の額 [円]</label><input type="text" id="cTarget" inputmode="numeric" placeholder="例：30,000"></div>
+          <div class="field"><label for="cDown">頭金 [円]</label><input type="text" id="cDown" inputmode="numeric"></div>
+          <div class="field wide"><label for="cPreset">金利の例</label><select id="cPreset" class="ui"></select></div>
+          <div class="field"><label for="cApr">金利（実質年率）[%]</label><input type="text" id="cApr" inputmode="decimal"></div>
+          <div class="field"><label for="cN">支払回数 [回]</label><input type="text" id="cN" inputmode="numeric"></div>
+          <p class="hint wide" id="cPresetNote"></p>
+        </div>
+        <p class="privacy">入力したデータは、この端末の外に送りません。</p>
+      </div>
+      <div class="sum" id="cSum" aria-live="polite"></div>
+      <div class="box opts">
+        <h2>条件を足す</h2>
+        <details class="opt" id="oBal"><summary>残価・ボーナス<small id="sBal"></small></summary>
+          <div class="inner">
+            <div class="fields">
+              <div class="field wide"><label for="cBalloon">最終回に据え置く額（残価）[円]</label><input type="text" id="cBalloon" inputmode="numeric" placeholder="なし"></div>
+              <div class="field wide"><span class="lab">ボーナス併用</span>
+                <div class="seg" id="cBmode" role="group" aria-label="ボーナス併用"><button type="button" data-v="none" aria-pressed="true">なし</button><button type="button" data-v="amount" aria-pressed="false">額を決める</button><button type="button" data-v="share" aria-pressed="false">元金の一部を回す</button></div></div>
+              <div class="field" data-b="amount"><label for="cBamt">ボーナス月の額 [円]</label><input type="text" id="cBamt" inputmode="numeric"></div>
+              <div class="field" data-b="amount"><span class="lab">その月の月額は</span>
+                <div class="seg" id="cBinc" role="group" aria-label="ボーナス月の月額"><button type="button" data-v="add" aria-pressed="true">払う</button><button type="button" data-v="total" aria-pressed="false">払わない</button></div></div>
+              <div class="field wide" data-b="share"><label for="cBshare">借入額のうちボーナスで返す分 [円]</label><input type="text" id="cBshare" inputmode="numeric"></div>
+              <div class="field" data-b="any"><label for="cBm1">ボーナス月</label><select id="cBm1" class="ui"></select></div>
+              <div class="field" data-b="any"><label for="cBm2">&nbsp;</label><select id="cBm2" class="ui" aria-label="ボーナス月（2つ目）"></select></div>
+            </div>
+            <p class="hint" id="cBnote"></p>
+          </div>
+        </details>
+        <details class="opt" id="oPay"><summary>返済方式・初回の月・端数<small id="sPay"></small></summary>
+          <div class="inner">
+            <div class="fields">
+              <div class="field wide"><span class="lab">返済方式</span>
+                <div class="seg" id="cMethod" role="group" aria-label="返済方式"><button type="button" data-v="level" aria-pressed="true">元利均等</button><button type="button" data-v="principal" aria-pressed="false">元金均等</button></div></div>
+              <div class="field"><label for="cFirst">初回の支払月</label><select id="cFirst" class="ui"></select></div>
+              <div class="field"><label for="cUnit">月額の単位</label><select id="cUnit" class="ui"><option value="1">1円</option><option value="10">10円</option><option value="100">100円</option><option value="1000">1,000円</option></select></div>
+              <div class="field wide"><span class="lab">切り捨てた端数を払う回</span>
+                <div class="seg" id="cAdj" role="group" aria-label="端数を払う回"><button type="button" data-v="first" aria-pressed="false">初回</button><button type="button" data-v="last" aria-pressed="true">最後</button></div></div>
+            </div>
+            <p class="hint">銀行は1円単位で最後、ディーラーは100円単位で初回か最後に端数をまとめることが多いです。</p>
+          </div>
+        </details>
+        <details class="opt" id="cPpBox"><summary>繰上げ返済<small id="sPp"></small></summary>
+          <div class="inner">
+            <div class="fields">
+              <div class="field"><label for="cPpk">返す回（支払のあと）</label><input type="text" id="cPpk" inputmode="numeric"></div>
+              <div class="field"><label for="cPpx">返す額 [円]</label><input type="text" id="cPpx" inputmode="numeric"></div>
+            </div>
+            <p class="hint">期間短縮と返済額軽減を比べます。信販会社のローンは一括返済だけのことがあります。</p>
+          </div>
+        </details>
+        <details class="opt" id="cRcBox"><summary>金利の変化<small id="sRc"></small></summary>
+          <div class="inner">
+            <div class="rc" id="cRc"></div>
+            <div class="field"><span class="lab">変わったときの返済額</span>
+              <div class="seg" id="cRule" role="group" aria-label="金利が変わったときの返済額"><button type="button" data-v="recalc" aria-pressed="true">その都度計算し直す</button><button type="button" data-v="5y125" aria-pressed="false">5年ルール</button></div></div>
+            <p class="hint" id="cRuleNote"></p>
+          </div>
+        </details>
+        <div class="row"><button class="btn" type="button" id="cReset">入力を消す</button><button class="btn" type="button" id="cEx">例を入れる</button></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="box glass">
+        <h2 id="cTitle">返済額</h2>
+        <div class="kpi" id="cKpi"></div>
+        <div id="cRevTable"></div>
+        <div class="msgs" id="cMsgs"></div>
+      </div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between">
+          <h2 id="cFigTitle">借入残高の推移</h2>
+          <div class="seg" id="cChart" role="group" aria-label="図の種類"><button type="button" data-v="bal" aria-pressed="true">残高</button><button type="button" data-v="bars" aria-pressed="false">支払の内訳</button></div>
+        </div>
+        <div class="figure" id="cFig"></div>
+        <div class="legend" id="cLegend"></div>
+        <p class="hint" id="cFigNote"></p>
+      </div>
+      <div class="box" id="cCmpBox" hidden>
+        <h2>比べる</h2>
+        <div class="scroll" id="cCmp"></div>
+      </div>
+      <div class="row"><button class="btn" type="button" id="cCopy">結果をコピー（Excel用）</button></div>
+    </div>
+  </section>
+
+  <!-- ===== 金利の比較 ===== -->
+  <section id="ratesPanel" hidden>
+    <div class="col">
+      <div class="box">
+        <h2 id="rTitle">金利の比較</h2>
+        <p class="hint" id="rCond"></p>
+        <div class="scroll" id="rTable"></div>
+        <p class="hint" id="rNote"></p>
+        <div class="row"><button class="btn" type="button" id="rCopy">表をコピー（Excel用）</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 返済表 ===== -->
+  <section id="tablePanel" hidden>
+    <div class="col">
+      <div class="box">
+        <h2 id="tTitle">返済表</h2>
+        <div class="kpi" id="tKpi"></div>
+        <div class="sch-wrap" id="tTable"></div>
+        <p class="hint">色の付いた行はボーナス月です。金額の色が違う回は、端数を払う回（または最終回）です。緑の行は繰上げ返済をした回です。</p>
+        <div class="row"><button class="btn" type="button" id="tCopy">表をコピー（Excel用）</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 解説（docs/explanation.mdからtools/build.pyで埋め込む） ===== -->
+  <section id="explainPanel" hidden>
+    <div class="box explain">
+<!--EXPLAIN-START-->
+<h1>自動車ローン計算機の解説</h1>
+<p>借入額・金利（実質年率）・支払回数から、自動車ローンの毎回の支払額と利息を求めます。ディーラーの残価設定ローン（据置）、ボーナス併用、月額の端数の扱い、繰上げ返済、変動金利の上昇も計算できます。</p>
+<h2>計算の約束</h2>
+<ul>
+<li>月利は <strong>実質年率 ÷ 12</strong> です。銀行のローンも、信販会社・ディーラーのローンの「実質年率」も、この月利で毎月の残高に利息をかける形で表示されています</li>
+<li>毎回の利息は <strong>1円未満切捨て</strong> です</li>
+<li>月額は選んだ単位（1・10・100・1,000円）の未満を切り捨て、切り捨てた分は「端数を払う回」（初回か最後）でまとめて払います</li>
+<li>初回の支払は、借りた月の翌月とみなします（借入日から初回までの日割りの利息は計算しません）</li>
+</ul>
+<h3>元利均等</h3>
+<p>毎回の支払額（元金＋利息）が同じになる返し方です。自動車ローンのほとんどがこの形です。</p>
+<pre><code>月額 A = P × r ÷ (1 − (1 + r)^−n)
+</code></pre>
+<ul>
+<li>P：借入額、r：月利（年利 ÷ 12）、n：支払回数</li>
+<li>返済の初めは利息の割合が大きく、残高はゆっくり減ります</li>
+</ul>
+<h3>元金均等</h3>
+<p>毎回の元金を同じ（P ÷ n）にし、利息は残高に応じて減る返し方です。初回がいちばん多く、回を追うごとに減ります。同じ金利・回数なら、元利均等より利息の合計が少なくなります。自動車ローンで選べることは少ないので、比べるための計算として使ってください。</p>
+<h2>残価（据置）</h2>
+<p>最終回に払う額（残価・据置額）を決めておき、残りを月々で返す形です。ディーラーの「残価設定型クレジット」、銀行の「据置タイプ」がこれにあたります。</p>
+<pre><code>月額 A = (P − B ÷ (1 + r)^n) × r ÷ (1 − (1 + r)^−(n−1))
+</code></pre>
+<ul>
+<li>B：最終回に払う額（残価）。1〜n−1回目に月額を払い、n回目にBを払います</li>
+<li><strong>残価にも最後まで利息がかかります</strong>。同じ金利・回数なら、残価を据え置かないより利息の合計は多くなります（「比べる」で差を出します）</li>
+<li>最終回は、残価を払う・車を返す・乗り換えるのどれかで精算します。返すときは走行距離や傷の条件があり、満たさないと追加の支払が出ます</li>
+</ul>
+<h2>ボーナス併用</h2>
+<p>2つの形を選べます。</p>
+<table>
+<thead>
+<tr>
+<th>形</th>
+<th>使われるところ</th>
+<th>計算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ボーナス月の額を決める</td>
+<td>ディーラー・信販会社</td>
+<td>ボーナス月に払う額を先に決め、残りを月額で割る。「月額に加算」と「その月の支払額（月額の代わり）」を選べる</td>
+</tr>
+<tr>
+<td>元金の一部を回す</td>
+<td>銀行</td>
+<td>借入額のうちボーナス返済分を、ボーナス月だけで返す均等額にする。ボーナス分の利息は、前のボーナス月からの月数で月割り（単利）。多くの銀行は借入額の50%まで</td>
+</tr>
+</tbody>
+</table>
+<p>ボーナス月は初回の支払月から数えて決まります。据置があるときは、最終回にはボーナスを足しません。</p>
+<h2>公表されている支払例との一致</h2>
+<p>マツダの公式サイトの支払例（マツダスカイプラン、令和8年10月時点）は、次の条件で1円単位まで同じ値になります。「例を入れる」でこの条件を入れられます。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>公表の値</th>
+<th>このツール</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>条件</td>
+<td>CX-30・元金2,572,481円・5.40%・37回・初回2月・ボーナス月7月と12月に100,000円（月額の代わり）・残価1,740,000円</td>
+<td>同じ</td>
+</tr>
+<tr>
+<td>月々（100円未満切捨て）</td>
+<td>19,900円 × 29回</td>
+<td>19,900円</td>
+</tr>
+<tr>
+<td>最終回1回前（端数の調整）</td>
+<td>19,883円</td>
+<td>19,883円</td>
+</tr>
+<tr>
+<td>分割支払金合計</td>
+<td>2,936,983円</td>
+<td>2,936,983円</td>
+</tr>
+</tbody>
+</table>
+<p>ほかの公表例との照合と差は、READMEの「計算の検証」に書いています。</p>
+<h2>端数の扱い</h2>
+<table>
+<thead>
+<tr>
+<th>端数を払う回</th>
+<th>よく使われるところ</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最後（最終回、残価があるときは最終回の1回前）</td>
+<td>銀行、マツダ・日産の支払例</td>
+<td>月額19,900円、最終回1回前19,883円</td>
+</tr>
+<tr>
+<td>初回</td>
+<td>ホンダの支払例、信販会社</td>
+<td>初回16,138円、2回目以降11,300円</td>
+</tr>
+</tbody>
+</table>
+<p>調整する回の額は、その後の支払で残高がちょうど0になる（残価があるときは最終回がちょうど残価になる）ように、契約時の金利で逆算しています。</p>
+<h2>月々の支払額から逆算</h2>
+<p>計算の向きを「月々 → 借入額」にして「払える月々の額」を入れると、その月額で借りられる額の上限と、頭金を足した支払う額（車両・諸費用）の上限を出します。金利・回数・初回の月・残価・ボーナス・端数の扱いは、ほかの欄の値を使います。返済額・図・返済表は、この上限を借りたときの値です。</p>
+<ul>
+<li>比べるのは単位未満を切り捨てた月額（見積書の「月々○円」）です。元金均等では初回の額で比べます</li>
+<li>切り捨てた端数は端数を払う回にまとまるので、その回の額も表示します。100円単位では、その回が月額より数千円多くなることがあります</li>
+<li>月額は借入額に対して増える一方なので、上限は1円単位まで探して求めています（式で解くと、月額の切捨てと端数の調整を含められないため）</li>
+<li>「回数を変えたときの上限」で、24〜120回の上限も並べます。回数を延ばすと借りられる額は増えますが、利息の合計も増えます</li>
+<li>残価やボーナス月の額を決めているときは、それらを払ったうえで月額がこの額になる上限です</li>
+</ul>
+<h2>繰上げ返済</h2>
+<p>指定した回の支払のあとに、指定した額を元金に充てます。</p>
+<ul>
+<li><strong>期間短縮</strong>：月額はそのまま。残高が早く0になり、回数が減ります。利息の減り方が大きいのはこちらです</li>
+<li><strong>返済額軽減</strong>：回数はそのまま。残りの元金を残りの回数で返す額に下がります</li>
+</ul>
+<p>注意：</p>
+<ul>
+<li>信販会社のローンは一部の繰上げ返済ができず、一括返済だけのことがあります</li>
+<li>繰上げ返済の手数料（銀行の窓口では数千円かかることがある）は計算に入れていません</li>
+<li>残価（据置）があるローンの一部繰上げ返済は、会社ごとに扱いが違うため計算しません</li>
+</ul>
+<h2>金利の変化（変動金利）</h2>
+<p>銀行のマイカーローンの多くは変動金利です。年2回（4月1日・10月1日など）金利が見直されます。「変わる回」には、新しい金利で利息を計算する最初の回を入れてください（三菱UFJ銀行の場合、4月の見直しは7月の返済分から）。</p>
+<table>
+<thead>
+<tr>
+<th>返済額の決め方</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>その都度計算し直す</td>
+<td>金利が変わった回から、残りの元金を残りの回数で返す額に出し直します</td>
+</tr>
+<tr>
+<td>5年ルール・125%ルール</td>
+<td>金利が変わっても60回（5年）は返済額が変わらず、元金と利息の内訳だけが変わります。61回目に出し直し、その後は金利が変わるたびに出し直します。増えるときは前の1.25倍までです。利息が返済額を超えると、払いきれない利息（未払利息）は次の回に繰り越し、最後に残った元金と利息は最終回にまとめて払います</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>三菱UFJ銀行の目的別ローン（変動・元利均等）の説明は5年ルール・125%ルールです。「10月1日を1回経過するごとに1年」と数えるので、実際の5年の区切りは初回から60回ちょうどではありません。このツールは60回で近似しています</li>
+<li>三井住友銀行のマイカーローンは、金利の見直しに合わせて新しい金利で返済額を計算し直します（その都度計算し直す形）</li>
+<li>返済額の決め方は銀行ごとに違います。契約書や商品概要説明書で確かめてください</li>
+</ul>
+<h2>金利の例について</h2>
+<p>「金利の例」と「金利の比較」タブの値は、確認日（READMEとツールに表示）に出典のページで確かめた値です。</p>
+<ul>
+<li><strong>ジャックス・オリコなど信販会社は、オートローンの金利を公表していません</strong>。販売店との契約とキャンペーンで決まり、販売店の見積書に「実質年率」として書かれます。このツールでは、相場の目安（二次情報）と、販売店が掲載していたキャンペーンの例だけを載せています</li>
+<li>メーカー系（マツダ・ホンダ・日産）は、公式サイトの支払例の実質年率です。販売店や時期で違います</li>
+<li>銀行は公式ページの表示金利です。公式ページから数値を読み取れなかった銀行は、比較記事の値に「二次情報」と付けています</li>
+<li>変動金利の銀行ローンは、借りた日の金利が適用されます。審査の結果で範囲のどこになるかが決まります</li>
+</ul>
+<h2>計算していないこと</h2>
+<ul>
+<li><strong>借入日から初回の支払日までの日割りの利息</strong>：初回を借入の翌月とみなしています。実際は初回が2か月後になることがあり、その分の利息が初回に加わります</li>
+<li><strong>手数料・保証料</strong>：事務手数料、所有権留保の手数料、銀行の保証料（多くは金利に含まれる）、繰上げ返済の手数料</li>
+<li><strong>銀行のボーナス返済の初回</strong>：初回ボーナスまでの月数は銀行と契約日で違います。このツールは、初回の支払月から数えた最初のボーナス月にしています</li>
+<li><strong>残価の精算</strong>：車を返すときの査定・追加の支払、乗り換えるときの下取り</li>
+<li><strong>税金・保険料・登録の費用</strong>：「支払う額」に含めて入れてください</li>
+</ul>
+<!--EXPLAIN-END-->
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="foot-in">
+    <span class="name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12Z" fill="none" stroke="#a8823e" stroke-width="1.5"/><path d="M12 8 16 12 12 16 8 12Z" fill="#a8823e"/></svg>自動車ローン計算機</span>
+    <span><a href="https://github.com/kotaooka/car-loan-calc">GitHub</a> ・ MIT License<span class="support"> ・ <a href="https://buymeacoffee.com/kotaooka" target="_blank" rel="noopener"><span aria-hidden="true">☕</span> 開発を応援する（Buy Me a Coffee）</a></span></span>
+  </div>
+</footer>
+<div id="toast" hidden></div>
+
+<script src="js/loan.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

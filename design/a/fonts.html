@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A案 書体の見本｜自動車ローン計算機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@400;500;700&family=Sora:wght@400;600&family=Murecho:wght@400;500;700&family=Outfit:wght@400;600&family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+:root {
+  --navy: #0e1f3a; --navy2: #1d3d6b; --gold: #a8823e;
+  --bg: #eef1f5; --surface: #fff; --ink: #18212d; --ink2: #434f5f; --line: #d4dae3;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "M PLUS 2", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.page-h { background: var(--navy); color: #fff; padding: 16px 16px 14px; }
+.page-h h1 { margin: 0; font-size: 1rem; letter-spacing: .08em; }
+.page-h p { margin: 4px 0 0; font-size: .78rem; color: rgba(255,255,255,.78); }
+.cand { margin: 0 0 18px; }
+.band { padding: 16px 16px 64px; color: #fff;
+  background: radial-gradient(300px 160px at 85% 40%, rgba(168,130,62,.30), transparent 70%), radial-gradient(320px 200px at 0% 120%, rgba(42,111,214,.38), transparent 70%), linear-gradient(180deg, var(--navy), var(--navy2)); }
+.band .no { display: inline-block; font-size: .72rem; letter-spacing: .1em; color: var(--navy); background: var(--gold); border-radius: 4px; padding: 1px 8px; font-weight: 700; }
+.band .names { margin: 8px 0 0; font-size: .82rem; line-height: 1.6; color: rgba(255,255,255,.86); }
+.band .names b { color: #fff; }
+.band h2 { margin: 12px 0 0; font-size: 1.6rem; line-height: 1.35; font-weight: 700; letter-spacing: .04em; }
+.card { margin: -48px 12px 0; position: relative; border-radius: 18px; padding: 18px 16px 16px;
+  background: linear-gradient(160deg, rgba(255,255,255,.86), rgba(255,255,255,.76));
+  -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.75); box-shadow: 0 28px 60px -24px rgba(8,20,40,.55), 0 2px 6px rgba(8,20,40,.08); }
+.card p.body { margin: 0 0 14px; font-size: 15px; line-height: 1.75; color: var(--ink); }
+.plate { background: radial-gradient(120% 140% at 100% 0%, rgba(168,130,62,.16), transparent 55%), var(--navy); color: #fff; border-radius: 12px; padding: 12px 16px; box-shadow: inset 0 1px 0 rgba(168,130,62,.55); }
+.plate span { display: block; font-size: .84rem; letter-spacing: .08em; color: rgba(255,255,255,.82); }
+.plate b { display: block; font-size: 2.4rem; line-height: 1.15; color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+.plate b small, .row b small { font-size: .9rem; font-weight: 400; color: rgba(255,255,255,.82); margin-left: 6px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0; border-bottom: 1px solid rgba(24,33,45,.12); }
+.row span { font-size: .82rem; color: var(--ink2); }
+.row b { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.row b small { color: var(--ink2); }
+/* 候補ごとの書体 */
+.c1 { --fu: "M PLUS 2"; --fn: "Sora"; }
+.c2 { --fu: "Murecho"; --fn: "Outfit"; }
+.c3 { --fu: "M PLUS 2"; --fn: "Barlow Condensed"; }
+.cand h2, .cand p.body, .cand .plate span, .cand .row span, .cand .names, .cand small { font-family: var(--fu), system-ui, sans-serif; }
+.cand .plate b, .cand .row b { font-family: var(--fn), var(--fu), sans-serif; }
+.c3 .plate b { font-size: 2.9rem; letter-spacing: .01em; }
+.c3 .row b { font-size: 1.45rem; }
+</style>
+</head>
+<body>
+<header class="page-h">
+  <h1>A案「夜のプライベートバンキング」 書体の見本</h1>
+  <p>候補 1 をモックアップに当てています。配色と部品は A 案のもの。</p>
+</header>
+
+<section class="cand c1">
+  <div class="band">
+    <span class="no">候補 1（モックアップに使用）</span>
+    <p class="names"><b>M PLUS 2</b>（本文・見出し）＋ <b>Sora</b>（数字）<br>現代的なネット銀行のアプリの端正さ</p>
+    <h2>自動車ローン<br>返済シミュレーション</h2>
+  </div>
+  <div class="card">
+    <p class="body">借入額・金利（実質年率）・支払回数から、毎回の支払額と利息を求めます。残価設定やボーナス併用、繰上げ返済にも対応しています。</p>
+    <div class="plate"><span>月々の支払額</span><b>19,900<small>円</small></b></div>
+    <div class="row"><span>利息の合計</span><b>364,502<small>円</small></b></div>
+  </div>
+</section>
+
+<section class="cand c2">
+  <div class="band">
+    <span class="no">候補 2</span>
+    <p class="names"><b>Murecho</b>（本文・見出し）＋ <b>Outfit</b>（数字）<br>少し柔らかい、個人向けの窓口の印象</p>
+    <h2>自動車ローン<br>返済シミュレーション</h2>
+  </div>
+  <div class="card">
+    <p class="body">借入額・金利（実質年率）・支払回数から、毎回の支払額と利息を求めます。残価設定やボーナス併用、繰上げ返済にも対応しています。</p>
+    <div class="plate"><span>月々の支払額</span><b>19,900<small>円</small></b></div>
+    <div class="row"><span>利息の合計</span><b>364,502<small>円</small></b></div>
+  </div>
+</section>
+
+<section class="cand c3">
+  <div class="band">
+    <span class="no">候補 3</span>
+    <p class="names"><b>M PLUS 2</b>（本文）＋ <b>Barlow Condensed</b>（数字）<br>車のメーターを思わせる細長い数字</p>
+    <h2>自動車ローン<br>返済シミュレーション</h2>
+  </div>
+  <div class="card">
+    <p class="body">借入額・金利（実質年率）・支払回数から、毎回の支払額と利息を求めます。残価設定やボーナス併用、繰上げ返済にも対応しています。</p>
+    <div class="plate"><span>月々の支払額</span><b>19,900<small>円</small></b></div>
+    <div class="row"><span>利息の合計</span><b>364,502<small>円</small></b></div>
+  </div>
+</section>
+</body>
+</html>
