@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B 案 書体の見本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&family=IBM+Plex+Sans+JP:wght@400;700&display=swap">
+<style>
+:root { --navy: #1b3a6b; --weak: #eaf0f7; --line: #c9d1dc; --ink: #1f2833; --ink2: #5a6573; --orange: #d9620b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font-size: 15px; line-height: 1.65; font-variant-numeric: tabular-nums; }
+.bar { background: var(--navy); color: #fff; padding: 12px 16px; font: 700 15px "BIZ UDPGothic", sans-serif; }
+.cand { border-bottom: 8px solid #f5f6f8; }
+.cand header { background: var(--weak); border-bottom: 1px solid var(--line); padding: 10px 16px; }
+.cand header b { display: block; font-size: 1rem; }
+.cand header span { font-size: .8rem; color: var(--ink2); }
+.cand header .no { display: inline-block; background: var(--navy); color: #fff; font-size: .78rem; padding: 0 6px; margin-right: 6px; }
+.body { padding: 16px; }
+h1 { word-break: auto-phrase; margin: 0 0 8px; font-size: 1.45rem; line-height: 1.35; padding-bottom: 8px; border-bottom: 2px solid var(--navy); }
+p { margin: 0 0 14px; font-size: .92rem; }
+.res { border: 1px solid var(--line); border-top: 5px solid var(--navy); padding: 4px 14px; }
+.res div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #e2e7ee; }
+.res div:last-child { border-bottom: 0; }
+.res span { font-weight: 700; font-size: .88rem; }
+.res b { font-size: 1.2rem; }
+.res .main b { font-size: 2.2rem; color: var(--navy); text-decoration: underline 4px var(--orange); text-underline-offset: 7px; }
+.res small { display: inline-block; font-size: .8rem; font-weight: 400; margin-left: 3px; }
+.f1 { font-family: "BIZ UDPGothic", sans-serif; }
+.f2 { font-family: "Zen Kaku Gothic New", sans-serif; }
+.f3 { font-family: "IBM Plex Sans JP", sans-serif; }
+</style>
+</head>
+<body>
+<div class="bar">B 案 書体の候補（3 つ）</div>
+<section class="cand f1">
+  <header><b><span class="no">1</span>BIZ UDPゴシック</b><span>本文・見出し・数字：申込書や帳票のような読み違えにくさ（モックアップに使用）</span></header>
+  <div class="body">
+    <h1>自動車ローン 返済シミュレーション</h1>
+    <p>お借入の条件を入れると、月々の支払額と利息の合計をすぐに計算します。残価（据置）やボーナス併用、繰上げ返済の条件も足せます。</p>
+    <div class="res"><div class="main"><span>月々の支払額</span><b>19,900<small>円</small></b></div><div><span>利息の合計</span><b>364,502<small>円</small></b></div></div>
+  </div>
+</section>
+<section class="cand f2">
+  <header><b><span class="no">2</span>Zen Kaku Gothic New</b><span>本文・見出し・数字：すっきりした角ゴシックで、新しい銀行サイトの印象</span></header>
+  <div class="body">
+    <h1>自動車ローン 返済シミュレーション</h1>
+    <p>お借入の条件を入れると、月々の支払額と利息の合計をすぐに計算します。残価（据置）やボーナス併用、繰上げ返済の条件も足せます。</p>
+    <div class="res"><div class="main"><span>月々の支払額</span><b>19,900<small>円</small></b></div><div><span>利息の合計</span><b>364,502<small>円</small></b></div></div>
+  </div>
+</section>
+<section class="cand f3">
+  <header><b><span class="no">3</span>IBM Plex Sans JP</b><span>本文・見出し・数字：金融機関の資料のような硬さ</span></header>
+  <div class="body">
+    <h1>自動車ローン 返済シミュレーション</h1>
+    <p>お借入の条件を入れると、月々の支払額と利息の合計をすぐに計算します。残価（据置）やボーナス併用、繰上げ返済の条件も足せます。</p>
+    <div class="res"><div class="main"><span>月々の支払額</span><b>19,900<small>円</small></b></div><div><span>利息の合計</span><b>364,502<small>円</small></b></div></div>
+  </div>
+</section>
+</body>
+</html>

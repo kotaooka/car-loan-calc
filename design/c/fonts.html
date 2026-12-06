@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 案の書体の見本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600&family=BIZ+UDMincho:wght@400;700&family=Noto+Serif+JP:wght@400;600&display=swap">
+<script>try { document.fonts.load('600 1em "Shippori Mincho"', '返済シミュレーション0123456789,円'); } catch (e) { }</script>
+<style>
+:root { --ink: #1c232e; --ink2: #494f58; --muted: #6b7077; --line: #dddee0; --accent: #1f5e57; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--ink); font: 15px/1.75 "Noto Sans JP", sans-serif; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 40px; display: flex; flex-direction: column; gap: 48px; }
+.title { font-size: .8rem; color: var(--muted); margin: 0; letter-spacing: .06em; }
+section { border-top: 1px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; gap: 14px; }
+.cand { font-size: .78rem; color: var(--accent); font-weight: 700; letter-spacing: .08em; margin: 0; }
+.roles { margin: 0; padding: 0; list-style: none; font-size: .8rem; color: var(--ink2); line-height: 1.6; }
+.roles b { font-weight: 700; color: var(--ink); }
+h2 span { display: inline-block; }
+h2 { margin: 6px 0 0; font-size: 1.55rem; line-height: 1.4; letter-spacing: .06em; font-weight: 600; }
+p.body { margin: 0; font-size: .95rem; }
+.kpi { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.kpi div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.kpi div:last-child { border-bottom: 0; }
+.kpi span { font-size: .92rem; }
+.kpi b { font-size: 1.12rem; font-weight: 500; white-space: nowrap; }
+.kpi small { font-size: .78rem; color: var(--ink2); margin-left: 3px; font-weight: 400; }
+.kpi .main span { color: var(--accent); font-weight: 700; }
+.kpi .main b { font-size: 2.4rem; line-height: 1.1; font-weight: 600; color: var(--accent); }
+.kpi .main small { font-size: 1rem; color: var(--accent); }
+/* 候補 1：しっぽり明朝（見出し・月々の支払額）＋ Noto Sans JP（本文・数字） */
+.c1 h2, .c1 .main b, .c1 .main b small { font-family: "Shippori Mincho", serif; }
+/* 候補 2：BIZ UD明朝（見出し・数字）＋ Noto Sans JP（本文） */
+.c2 h2, .c2 .kpi b, .c2 .kpi b small { font-family: "BIZ UDMincho", serif; }
+.c2 h2, .c2 .main b { font-weight: 700; }
+.c2 .kpi b { font-weight: 400; }
+/* 候補 3：Noto Serif JP（見出し・本文・数字すべて） */
+.c3, .c3 * { font-family: "Noto Serif JP", serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="title">C 案「通帳と約定書」 書体の見本（墨・白・通帳の緑）</p>
+
+  <section class="c1">
+    <p class="cand">候補 1</p>
+    <ul class="roles">
+      <li><b>Shippori Mincho（しっぽり明朝）600</b>：見出し・月々の支払額の大きな数字</li>
+      <li><b>Noto Sans JP 400／500／700</b>：本文・項目名・そのほかの数字</li>
+    </ul>
+    <h2><span>自動車ローン</span> <span>返済シミュレーション</span></h2>
+    <p class="body">借入額・金利（実質年率）・支払回数から、毎月の支払額と利息の合計を求めます。残価設定やボーナス併用、繰上げ返済も同じ画面で比べられます。</p>
+    <div class="kpi">
+      <div class="main"><span>月々の支払額</span><b>19,900<small>円</small></b></div>
+      <div><span>利息の合計</span><b>364,502<small>円</small></b></div>
+    </div>
+  </section>
+
+  <section class="c2">
+    <p class="cand">候補 2</p>
+    <ul class="roles">
+      <li><b>BIZ UDMincho（BIZ UD明朝）400／700</b>：見出し・すべての金額（通帳の印字のような数字）</li>
+      <li><b>Noto Sans JP 400／700</b>：本文・項目名</li>
+    </ul>
+    <h2><span>自動車ローン</span> <span>返済シミュレーション</span></h2>
+    <p class="body">借入額・金利（実質年率）・支払回数から、毎月の支払額と利息の合計を求めます。残価設定やボーナス併用、繰上げ返済も同じ画面で比べられます。</p>
+    <div class="kpi">
+      <div class="main"><span>月々の支払額</span><b>19,900<small>円</small></b></div>
+      <div><span>利息の合計</span><b>364,502<small>円</small></b></div>
+    </div>
+  </section>
+
+  <section class="c3">
+    <p class="cand">候補 3</p>
+    <ul class="roles">
+      <li><b>Noto Serif JP 400／600</b>：見出し・本文・数字のすべて（書類そのものの落ち着き）</li>
+    </ul>
+    <h2><span>自動車ローン</span> <span>返済シミュレーション</span></h2>
+    <p class="body">借入額・金利（実質年率）・支払回数から、毎月の支払額と利息の合計を求めます。残価設定やボーナス併用、繰上げ返済も同じ画面で比べられます。</p>
+    <div class="kpi">
+      <div class="main"><span>月々の支払額</span><b>19,900<small>円</small></b></div>
+      <div><span>利息の合計</span><b>364,502<small>円</small></b></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -7,7 +7,7 @@
 ```
 index.html             画面（スタイルを含む）。解説は docs/explanation.md から埋め込む
 js/loan.js             計算（元利均等・元金均等、据置、ボーナス、端数の調整、繰上げ返済、金利の変化）と金利の例（PRESETS）。Node でも読み込み可
-js/app.js              画面処理（返済額、残高の図、支払の内訳、比べる表、金利の比較、返済表、テーマ、入力の保存、Service Worker の登録）
+js/app.js              画面処理（返済額、残高の図、支払の内訳、比べる表、金利の比較、返済表、入力の保存、Service Worker の登録）
 sw.js                  オフライン用のキャッシュ処理（Service Worker）
 manifest.webmanifest   アプリとして追加するための設定
 og.png                 SNS 共有用の画像（tools/screenshots.py で作る）
@@ -47,7 +47,7 @@ node tests/test.js    # 不一致があれば終了コード 1
 - **繰上げ返済**：毎月分の元金に充てます。期間短縮は、その時点の金利で月額のまま返し切る回を新しい最終回にし（あとで金利が変わって出し直すときも、この最終回まで）、返済額軽減は残りの回数で均等額を出し直します。据置があるときは計算しません
 - **逆算**：`maxPrincipal(o, target)` は、月額（元金均等は初回）が target 以下になる最大の借入額を、倍々で上限を見つけてから 2 分法で 1 円まで探します。月額がマイナスになる小さい借入額（ボーナス・残価だけで返しきる）は `negative` として目標より小さいとみなします
 - **入力の保存**：localStorage のキー `car-loan-calc-inputs`。読み書きはすべて try/catch で囲み、保存できない環境でも動きます
-- **テーマ**：kotaooka.github.io の各ツールで共通のキー `qc-workbench-theme`
+- **見た目**：銀行のローンのシミュレーションのページに寄せた独自のデザインで、ライト表示だけ（決めた経緯は `SPEC.md` と `design/PLAN.md`）。色は index.html の `:root`、紺 `#1b3a6b` がアイコン・manifest の地の色
 
 ## ツールの使い方
 
@@ -57,10 +57,10 @@ node tests/test.js    # 不一致があれば終了コード 1
 
 ```
 pip install playwright && python -m playwright install chromium
-npm pack @fontsource/biz-udpgothic @fontsource/ibm-plex-mono  → 展開したフォルダを FONT_DIR に置く
+npm pack @fontsource/biz-udpgothic  → 展開したフォルダを FONT_DIR に置く
 python -m http.server 8765   （リポジトリのルートで起動しておく）
 python tools/screenshots.py [FONT_DIR]
 ```
 
-- あわせて SNS 共有用の og.png（1200×630、地の色 #1d5c96）をリポジトリのルートに作る
-- 画面と同じ字体（BIZ UDPGothic・IBM Plex Mono）で撮るため、Google Fonts への要求を手元のフォントで返す
+- あわせて SNS 共有用の og.png（1200×630）をリポジトリのルートに作る。画面と同じ見た目（白いヘッダー・紺の帯・ページ名の帯・シミュレーション結果の枠）に、「例を入れる」の結果と借入残高の図を載せる
+- 画面と同じ字体（BIZ UDPGothic）で撮るため、Google Fonts への要求を手元のフォントで返す

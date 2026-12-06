@@ -259,7 +259,7 @@
     $('cSum').innerHTML = rev ? `<span class="lab">借りられる額の上限</span><b>${esc(yen(o.P))}<small> 円</small></b><span class="sub">頭金を足すと${esc(yen(o.P + down))}円・利息の合計${esc(yen(r.totalInterest))}円</span><a href="#cKpi" class="more">詳しい結果へ</a>` :
       `<span class="lab">${princ ? '初回の支払額' : '月々の支払額'}</span><b>${esc(yen(princ ? r.firstPay : r.A))}<small> 円</small></b>` +
       `<span class="sub">利息の合計${esc(yen(r.totalInterest))}円・支払総額${esc(yen(r.totalPay))}円${o.balloon > 0 ? `・最終回${esc(yen(r.finalPay))}円` : ''}</span><a href="#cKpi" class="more">詳しい結果へ</a>`;
-    $('cSum').querySelector('.more').addEventListener('click', e => { e.preventDefault(); const y = $('cKpi').getBoundingClientRect().top + scrollY - document.querySelector('header.top').offsetHeight - 60; window.scrollTo({ top: y, behavior: 'smooth' }); });
+    $('cSum').querySelector('.more').addEventListener('click', e => { e.preventDefault(); const y = $('cKpi').getBoundingClientRect().top + scrollY - 70; window.scrollTo({ top: y, behavior: 'smooth' }); });
   }
 
   const SERIES = [['base', '契約どおり', '--s1'], ['rate', '金利の変化あり', '--s2'], ['short', '繰上げ（期間短縮）', '--s3'], ['reduce', '繰上げ（返済額軽減）', '--s4']];
@@ -444,26 +444,10 @@
   $('rCopy').addEventListener('click', () => copyRows(rCopy));
   $('tCopy').addEventListener('click', () => copyRows(tCopy));
 
-  const THEMES = ['auto', 'light', 'dark'], THEME_LABEL = { auto: '表示：自動', light: '表示：ライト', dark: '表示：ダーク' }, THEME_KEY = 'qc-workbench-theme';
-  const readTheme = () => { try { const t = localStorage.getItem(THEME_KEY); return THEMES.includes(t) ? t : 'auto'; } catch (e) { return 'auto'; } };
-  let theme = readTheme();
-  function applyTheme(t) {
-    if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = t;
-    $('themeBtn').textContent = THEME_LABEL[t];
-  }
-  $('themeBtn').addEventListener('click', () => {
-    theme = THEMES[(THEMES.indexOf(theme) + 1) % 3];
-    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { }
-    applyTheme(theme);
-  });
-  window.addEventListener('storage', e => { if (e.key === THEME_KEY || e.key === null) { theme = readTheme(); applyTheme(theme); } });
-  applyTheme(theme);
-  new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => render());
   let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
 
-  fillInputs(); render();
+  try { fillInputs(); render(); } finally { document.documentElement.classList.add('ready'); }
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => {
