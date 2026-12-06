@@ -9,7 +9,7 @@ URL = 'http://localhost:8765/index.html'
 
 def font_css():
     css = ''
-    for pkg, files in [('biz-udpgothic', ['400.css', '700.css']), ('ibm-plex-mono', ['500.css'])]:
+    for pkg, files in [('biz-udpgothic', ['400.css', '700.css'])]:
         base = next(FONT_DIR.glob(f'fontsource-{pkg}-*/package'))
         for f in files:
             css += re.sub(r'url\(\./files/([^)]+)\)', lambda m: f'url(https://fonts.local/{pkg}/{m.group(1)})', (base / f).read_text(encoding='utf-8'))
@@ -31,13 +31,13 @@ def open_page(b, **ctx):
     pg.evaluate("localStorage.removeItem('car-loan-calc-inputs')"); pg.reload(); pg.wait_for_load_state('networkidle')
     pg.click('#cEx'); pg.wait_for_timeout(2600)
     ok = pg.evaluate("""async () => { await document.fonts.ready;
-        return [document.fonts.check("15px 'BIZ UDPGothic'", "返済"), document.fonts.check("15px 'IBM Plex Mono'", "19,900")]; }""")
+        return [document.fonts.check("15px 'BIZ UDPGothic'", "返済"), document.fonts.check("700 15px 'BIZ UDPGothic'", "19,900")]; }""")
     assert all(ok), f'フォント未読込: {ok}'
     pg.wait_for_timeout(300)
     return pg
 
 def scroll_to(pg, sel):
-    pg.evaluate(f"window.scrollTo(0, document.querySelector('{sel}').getBoundingClientRect().top + scrollY - document.querySelector('header.top').offsetHeight - 12)")
+    pg.evaluate(f"window.scrollTo(0, document.querySelector('{sel}').getBoundingClientRect().top + scrollY - 12)")
     pg.wait_for_timeout(200)
 
 with sync_playwright() as p:
@@ -49,8 +49,8 @@ with sync_playwright() as p:
         return ['--surface','--ink','--ink2','--muted','--line','--grid','--accent','--accent-weak','--s1','--s2','--s3','--s4','--ng','--f-ui','--f-num'].map(v => v + ':' + s.getPropertyValue(v)).join(';'); }""")
     o = b.new_context(viewport={'width': 1200, 'height': 630}, service_workers='block').new_page()
     route_fonts(o)
-    o.set_content(f"""<html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@500"></head>
-      <body style="margin:0;width:1200px;height:630px;background:linear-gradient(#1d5c96,#1a5388);font-family:'BIZ UDPGothic';color:#fff;display:flex;align-items:center;gap:40px;padding:0 64px;box-sizing:border-box;{vars_css}">
+    o.set_content(f"""<html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700"></head>
+      <body style="margin:0;width:1200px;height:630px;background:linear-gradient(#1b3a6b,#142c52);font-family:'BIZ UDPGothic';color:#fff;display:flex;align-items:center;gap:40px;padding:0 64px;box-sizing:border-box;{vars_css}">
       <div style="flex:0 0 400px">
       <div style="font-size:52px;font-weight:700;line-height:1.25;margin:0 0 22px">自動車ローン<br>計算機</div>
       <div style="font-size:24px;line-height:1.6;opacity:.92">月々の支払額と利息を、残価・<br>ボーナス・繰上げ返済で比べる</div></div>
@@ -59,8 +59,8 @@ with sync_playwright() as p:
     o.screenshot(path=str(ROOT / 'og.png'))
     pg.click('nav.tabs button[data-tab="rates"]'); pg.wait_for_timeout(300)
     pg.screenshot(path=str(OUT / 'rates.png'), full_page=False)
-    m = open_page(b, viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme='dark')
-    scroll_to(m, '#cKpi')
+    m = open_page(b, viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme='light')
+    m.evaluate('window.scrollTo(0, 0)'); m.wait_for_timeout(200)
     m.screenshot(path=str(OUT / 'mobile.png'))
     b.close()
 print('docs/screenshots/ に保存しました')

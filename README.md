@@ -16,8 +16,8 @@
 
 <p>
 <a href="https://github.com/kotaooka/car-loan-calc/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/kotaooka/car-loan-calc/test.yml?branch=main&style=flat&label=tests" alt="tests"></a>
-<img src="https://img.shields.io/badge/PWA-offline-1d5c96?style=flat" alt="PWA offline">
-<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/car-loan-calc?style=flat&color=1d5c96" alt="License"></a>
+<img src="https://img.shields.io/badge/PWA-offline-1b3a6b?style=flat" alt="PWA offline">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/car-loan-calc?style=flat&color=1b3a6b" alt="License"></a>
 </p>
 
 <p>
@@ -29,7 +29,7 @@
 インストールは不要で、ブラウザで開くだけで使えます。
 
 - **入力したデータやファイルは、この端末の外に送りません**。計算はすべてブラウザの中で行います
-- 画面の字体（BIZ UDPゴシック・IBM Plex Mono）は Google Fonts から読み込むため、開いたときに Google のサーバーへ接続します
+- 画面の字体（BIZ UDPゴシック、SIL Open Font License）は Google Fonts から読み込むため、開いたときに Google のサーバーへ接続します
 - 一度開けば**オフラインでも動きます**。スマートフォンやPCにアプリとして追加することもできます。スマートフォンでは、基本の項目のすぐ下に月々の支払額（または借りられる額）を表示します
 
 ---

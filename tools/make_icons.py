@@ -2,7 +2,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / 'icons'
-BG, GRID, WHITE, BAR, ACC = (29, 92, 150), (50, 112, 168), (255, 255, 255), (170, 205, 240), (240, 160, 122)
+BG, GRID, WHITE, BAR, ACC = (27, 58, 107), (48, 80, 128), (255, 255, 255), (170, 205, 240), (240, 160, 122)
 
 def draw(size, maskable=False):
     s = 4 * size
